@@ -25,16 +25,22 @@ const UserLogin = () => {
         if (session?.user) {
             console.log("Session updated:", session.user);
             
-            // Track login activity for regular users
+            // Track login activity for regular users (non-blocking)
             if (session.user.role !== 'admin' && session.user.email !== 'admin@hvc.com') {
                 try {
-                    trackLogin(session.user.id || session.user.email, session.user.username || session.user.name);
-                    initializeSessionTracking(session.user.id || session.user.email, session.user.username || session.user.name);
+                    // Use setTimeout to make tracking non-blocking
+                    setTimeout(() => {
+                        trackLogin(session.user.id || session.user.email, session.user.username || session.user.name).catch(error => {
+                            console.warn('⚠️ Failed to track login activity:', error);
+                        });
+                        initializeSessionTracking(session.user.id || session.user.email, session.user.username || session.user.name);
+                    }, 0);
                 } catch (error) {
                     console.warn('⚠️ Failed to track login activity:', error);
                 }
             }
             
+            // Immediate redirect based on user role
             if (session.user.role === 'admin' || session.user.email === 'admin@hvc.com') {
                 console.log("Redirecting admin to /admin");
                 router.push('/admin');
@@ -84,36 +90,37 @@ const UserLogin = () => {
                 
                 setError(errorMessage);
             } else if (result?.ok) {
-                // Success - NextAuth will handle the session
+                // Success - Show immediate feedback
                 toast.success("Login successful! Redirecting...", {
                     position: "top-right",
-                    autoClose: 2000,
+                    autoClose: 1500, // Reduced from 2000ms
                     hideProgressBar: false,
                     closeOnClick: true,
                     pauseOnHover: true,
                     draggable: true,
                 });
                 
-                // Track login activity
+                // Track login activity (non-blocking)
                 try {
                     if (email === 'admin@hvc.com') {
-                        await trackLogin('admin-001', 'Admin User');
-                        initializeSessionTracking('admin-001', 'Admin User');
+                        // Use setTimeout to make tracking non-blocking
+                        setTimeout(() => {
+                            trackLogin('admin-001', 'Admin User').catch(error => {
+                                console.warn('⚠️ Failed to track login activity:', error);
+                            });
+                            initializeSessionTracking('admin-001', 'Admin User');
+                        }, 0);
+                        
+                        // Immediate redirect for admin users
+                        router.push('/admin');
                     } else {
-                        // For regular users, we'll track after getting user info
-                        // This will be handled in the useEffect when session is available
+                        // For regular users, redirect will be handled by useEffect
+                        // But we can also redirect immediately for better UX
+                        router.push('/Userdashboard');
                     }
                 } catch (error) {
                     console.warn('⚠️ Failed to track login activity:', error);
                 }
-                
-                // Force immediate redirect for admin users
-                if (email === 'admin@hvc.com') {
-                    setTimeout(() => {
-                        router.push('/admin');
-                    }, 1000);
-                }
-                // For regular users, the redirect will be handled by the useEffect above
             }
         } catch (error) {
             console.error("Login error:", error);
@@ -323,7 +330,7 @@ const UserLogin = () => {
                         onChange={(e) => setEmail(e.target.value)} 
                     />
                     <h3>Password</h3>
-                    <div className="relative">
+                    <div className="password-input-container">
                         <input 
                             type={showPassword ? "text" : "password"} 
                             name="password" 
@@ -333,18 +340,20 @@ const UserLogin = () => {
                             data-form-type="other"
                             data-lpignore="true"
                             data-1p-ignore="true"
+                            className="password-input"
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute inset-y-0 right-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none"
+                            className="password-toggle-btn"
+                            title={showPassword ? "Hide password" : "Show password"}
                         >
                             {showPassword ? (
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A1.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
                                 </svg>
                             ) : (
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                 </svg>
@@ -354,7 +363,7 @@ const UserLogin = () => {
                     <button 
                         type="submit" 
                         disabled={isLoading}
-                        className={isLoading ? 'opacity-50 cursor-not-allowed' : ''}
+                        className="login-button"
                     >
                         {isLoading ? 'Signing In...' : 'SIGN IN'}
                     </button>

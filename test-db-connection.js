@@ -8,7 +8,7 @@ async function testConnection() {
   try {
     console.log('🔌 Testing MongoDB connection...');
     
-    const MONGODB_URI = "mongodb+srv://Hvcpotal:12345@cluster0.rw8ipin.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
+    const MONGODB_URI = "mongodb+srv://Hvcpotal:12345@cluster0.rw8ipin.mongodb.net/hvc_portal?retryWrites=true&w=majority&appName=Cluster0";
     
     console.log('🔧 Connection string preview:', MONGODB_URI.substring(0, 50) + '...');
     

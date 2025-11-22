@@ -384,11 +384,22 @@ export default function RolesPermission() {
   };
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-2xl font-bold">Roles & Permission</h1>
-          <p className="text-sm text-gray-600 mt-1 flex items-center gap-2">
+    <div className="p-3 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6 gap-4 sm:gap-0">
+        <div className="flex flex-col sm:block">
+          <div className="flex items-center justify-between mb-2 sm:mb-0">
+            <h1 className="text-xl sm:text-2xl font-bold">Roles & Permission</h1>
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm sm:hidden"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+              <span>Add User</span>
+            </button>
+          </div>
+          <p className="text-xs sm:text-sm text-gray-600 mt-1 flex items-center gap-2">
             {loading ? 'Loading users...' : `${users.length} user${users.length !== 1 ? 's' : ''} in system`}
             {refreshing && (
               <span className="inline-flex items-center gap-1 text-blue-600">
@@ -406,7 +417,7 @@ export default function RolesPermission() {
             )}
           </p>
         </div>
-        <div className="flex space-x-3">
+        <div className="hidden sm:flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
           {/* <button
             onClick={fastRefresh}
             disabled={refreshing}
@@ -432,9 +443,13 @@ export default function RolesPermission() {
           </button> */}
           <button
             onClick={() => setShowAddModal(true)}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+            className="bg-blue-600 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm sm:text-base w-full sm:w-auto"
           >
-            Add New User
+            <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            <span className="hidden sm:inline">Add New User</span>
+            <span className="sm:hidden">Add User</span>
           </button>
         </div>
       </div>
@@ -463,9 +478,107 @@ export default function RolesPermission() {
 
              {/* Users Table */}
        <div className="bg-white rounded-lg shadow overflow-hidden">
-         
-         <div className="overflow-x-auto">
-           <table className="min-w-full">
+         {/* Mobile Card View */}
+         <div className="block sm:hidden">
+           <div className="divide-y divide-gray-200">
+             {users.map((user, index) => (
+               <div key={user._id} className="p-4 hover:bg-gray-50 transition-colors duration-150">
+                 <div className="flex items-start justify-between mb-3">
+                   <div className="flex-1">
+                     <div className="flex items-center gap-2 mb-2">
+                       <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                         #{index + 1}
+                       </span>
+                       {newlyAddedUser === user._id && (
+                         <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                           New
+                         </span>
+                       )}
+                     </div>
+                     <h4 className="text-base font-semibold text-gray-900 mb-2">{user.username}</h4>
+                     <div className="space-y-1 text-sm text-gray-600">
+                       <div>
+                         <span className="font-medium">Email:</span> {user.email}
+                       </div>
+                       <div className="flex items-center gap-2">
+                         <span className="font-medium">Role:</span>
+                         <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                           user.role === 'admin' 
+                             ? 'bg-purple-100 text-purple-800 border border-purple-300' 
+                             : 'bg-blue-100 text-blue-800 border border-blue-300'
+                         }`}>
+                           {user.role === 'admin' ? (
+                             <>
+                               <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                 <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+                               </svg>
+                               {user.role}
+                             </>
+                           ) : (
+                             user.role
+                           )}
+                         </span>
+                       </div>
+                       <div className="flex items-center gap-2">
+                         <span className="font-medium">Status:</span>
+                         <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                           user.status === 'active' 
+                             ? 'bg-green-100 text-green-800' 
+                             : 'bg-red-100 text-red-800'
+                         }`}>
+                           {user.status}
+                         </span>
+                       </div>
+                     </div>
+                   </div>
+                 </div>
+                 
+                 <div className="flex flex-wrap gap-2">
+                   {user.role === 'admin' ? (
+                     <span className="inline-flex px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                       Active
+                     </span>
+                   ) : (
+                     <>
+                       <button
+                         onClick={() => openEditModal(user)}
+                         className="text-blue-600 hover:text-blue-900 bg-blue-100 hover:bg-blue-200 px-3 py-1 rounded-md text-xs transition-colors"
+                       >
+                         Edit
+                       </button>
+                       <button
+                         onClick={() => handleDeleteUser(user._id, user.username)}
+                         className="text-red-600 hover:text-red-900 bg-red-100 hover:bg-red-200 px-3 py-1 rounded-md text-xs transition-colors"
+                       >
+                         Delete
+                       </button>
+                       {user.status === 'active' ? (
+                         <button
+                           onClick={() => handleStatusChange(user._id, 'deactivated', user.username)}
+                           className="text-yellow-600 hover:text-yellow-900 bg-yellow-100 hover:bg-yellow-200 px-3 py-1 rounded-md text-xs transition-colors"
+                         >
+                           Deactivate
+                         </button>
+                       ) : (
+                         <button
+                           onClick={() => handleStatusChange(user._id, 'active', user.username)}
+                           className="text-green-600 hover:text-green-900 bg-green-100 hover:bg-green-200 px-3 py-1 rounded-md text-xs transition-colors"
+                         >
+                           Activate
+                         </button>
+                       )}
+                     </>
+                   )}
+                 </div>
+               </div>
+             ))}
+           </div>
+         </div>
+
+         {/* Desktop Table View */}
+         <div className="hidden sm:block">
+           <div className="overflow-x-auto">
+             <table className="min-w-full">
              <thead className="bg-gray-50">
                <tr>
                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -603,25 +716,21 @@ export default function RolesPermission() {
             })}
           </tbody>
         </table>
-      </div>
-      {/* {users.length === 0 && (
-        <div className="text-center py-8 text-gray-500">
-          No users found. Add a new user to get started.
-        </div>
-      )} */}
-    </div>
+           </div>
+         </div>
+       </div>
 
              {/* Add User Modal */}
        {showAddModal && (
-         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-           <div className="bg-white rounded-lg shadow-2xl border border-gray-200 p-6 w-full max-w-md mx-4 transform transition-all duration-300 scale-100">
-             <h2 className="text-xl font-bold mb-4">Add New User</h2>
+         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
+           <div className="bg-white rounded-lg shadow-2xl border border-gray-200 p-4 sm:p-6 w-full max-w-md mx-4 transform transition-all duration-300 scale-100">
+             <h2 className="text-lg sm:text-xl font-bold mb-4">Add New User</h2>
              
-                           <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="text-sm text-blue-700">
-                  <strong>Note:</strong> New users will be able to log in immediately with their email and password.
-                </p>
-              </div>
+             <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+               <p className="text-xs sm:text-sm text-blue-700">
+                 <strong>Note:</strong> New users will be able to log in immediately with their email and password.
+               </p>
+             </div>
              
              <form onSubmit={handleAddUser}>
                <div className="mb-4">
@@ -633,7 +742,7 @@ export default function RolesPermission() {
                    required
                    value={formData.username}
                    onChange={(e) => setFormData({...formData, username: e.target.value})}
-                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-base sm:text-sm"
                  />
                  {formErrors.username && <p className="text-red-500 text-xs mt-1">{formErrors.username}</p>}
                </div>
@@ -646,7 +755,7 @@ export default function RolesPermission() {
                    required
                    value={formData.email}
                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-base sm:text-sm"
                  />
                  {formErrors.email && <p className="text-red-500 text-xs mt-1">{formErrors.email}</p>}
                </div>

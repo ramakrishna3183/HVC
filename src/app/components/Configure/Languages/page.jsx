@@ -174,10 +174,18 @@ const LanguagesPage = () => {
   };
 
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold">Configure - Languages</h1>
-        <div className="flex items-center gap-4">
+    <div className="p-3 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-3 sm:gap-0">
+        <div className="flex flex-col sm:block">
+          <div className="flex items-center justify-between mb-2 sm:mb-0">
+            <h1 className="text-xl sm:text-2xl font-bold">Configure - Languages</h1>
+            <button onClick={() => setAddOpen(true)} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded text-sm sm:hidden">
+              <span className="text-lg">+</span>
+              <span>Add</span>
+            </button>
+          </div>
+        </div>
+        <div className="hidden sm:flex items-center gap-2 sm:gap-4">
           {/* <button 
             onClick={fetchLanguages} 
             className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded"
@@ -185,9 +193,10 @@ const LanguagesPage = () => {
           >
             {loading ? 'Loading...' : 'Refresh'}
           </button> */}
-          <button onClick={() => setAddOpen(true)} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+          <button onClick={() => setAddOpen(true)} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-2 rounded text-sm sm:text-base">
             <span className="text-lg">+</span>
-            <span>Add Language</span>
+            <span className="hidden sm:inline">Add Language</span>
+            <span className="sm:hidden">Add</span>
           </button>
         </div>
       </div>
@@ -199,13 +208,13 @@ const LanguagesPage = () => {
       )}
 
       {addOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-2xl bg-white rounded shadow-lg">
-            <div className="flex items-center justify-between px-6 py-4 border-b">
-              <h2 className="text-xl font-semibold">Add Language</h2>
-              <button onClick={() => setAddOpen(false)} className="text-gray-600 hover:text-gray-900">✕</button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md bg-white rounded shadow-lg">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b">
+              <h2 className="text-lg sm:text-xl font-semibold">Add Language</h2>
+              <button onClick={() => setAddOpen(false)} className="text-gray-600 hover:text-gray-900 text-xl">✕</button>
             </div>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <AddLanguage onCreate={handleCreate} />
             </div>
           </div>
@@ -214,9 +223,9 @@ const LanguagesPage = () => {
 
       {/* Edit Language Modal */}
       {showEditModal && editingLanguage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md bg-white rounded shadow-lg p-6">
-            <h3 className="text-xl font-semibold mb-4">Edit Language</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md bg-white rounded shadow-lg p-4 sm:p-6">
+            <h3 className="text-lg sm:text-xl font-semibold mb-4">Edit Language</h3>
             <div className="mb-4">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Language Name
@@ -225,20 +234,20 @@ const LanguagesPage = () => {
                 type="text"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
                 placeholder="Enter language name"
               />
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-col sm:flex-row justify-end gap-2">
               <button
                 onClick={handleEditCancel}
-                className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded"
+                className="w-full sm:w-auto px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded text-sm sm:text-base"
               >
                 Cancel
               </button>
               <button
                 onClick={handleEditSave}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded"
+                className="w-full sm:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm sm:text-base"
               >
                 Save
               </button>
@@ -248,20 +257,20 @@ const LanguagesPage = () => {
       )}
 
       {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md bg-white rounded shadow-lg p-6">
-            <h3 className="text-xl font-semibold mb-4">Confirm Deletion</h3>
-            <p className="mb-4">Are you sure you want to delete "{deleteConfirm.name}"?</p>
-            <div className="flex justify-end gap-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md bg-white rounded shadow-lg p-4 sm:p-6">
+            <h3 className="text-lg sm:text-xl font-semibold mb-4">Confirm Deletion</h3>
+            <p className="mb-4 text-sm sm:text-base">Are you sure you want to delete "{deleteConfirm.name}"?</p>
+            <div className="flex flex-col sm:flex-row justify-end gap-2">
               <button
                 onClick={confirmDelete}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded"
+                className="w-full sm:w-auto px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded text-sm sm:text-base"
               >
                 Delete
               </button>
               <button
                 onClick={cancelDelete}
-                className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded"
+                className="w-full sm:w-auto px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded text-sm sm:text-base"
               >
                 Cancel
               </button>
@@ -271,78 +280,161 @@ const LanguagesPage = () => {
       )}
 
       <div className="overflow-x-auto bg-white rounded shadow">
-        <table className="min-w-full bg-white">
-          <thead>
-            <tr className="bg-gray-100 text-left">
-              <th className="px-4 py-3 border">S.No</th>
-              <th className="px-4 py-3 border">Language</th>
-              <th className="px-4 py-3 border">Status</th>
-              <th className="px-4 py-3 border">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan="4" className="px-4 py-8 text-center text-gray-500">
-                  Loading languages...
-                </td>
-              </tr>
-            ) : languages.length === 0 ? (
-              <tr>
-                <td colSpan="4" className="px-4 py-8 text-center text-gray-500">
-                  No languages found. Add your first language above.
-                </td>
-              </tr>
-            ) : (
-              languages.map((lang, index) => (
-                <tr key={lang._id || lang.id}>
-                  <td className="px-4 py-3 border">{index + 1}</td>
-                  <td className="px-4 py-3 border">
-                    {lang.name}
-                  </td>
-                  <td className="px-4 py-3 border">
-                    {lang.status === 'Active' ? (
-                      <span className="inline-block text-xs px-3 py-1 rounded bg-green-200 text-green-800">Active</span>
-                    ) : (
-                      <span className="inline-block text-xs px-3 py-1 rounded bg-gray-300 text-gray-700">Inactive</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 border">
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleEdit(lang)}
-                        className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDelete(lang._id || lang.id)}
-                        className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded"
-                      >
-                        Delete
-                      </button>
-                      {lang.status === 'Active' ? (
-                        <button
-                          onClick={() => handleToggleStatus(lang._id || lang.id)}
-                          className="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded"
-                        >
-                          Deactivate
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => handleToggleStatus(lang._id || lang.id)}
-                          className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded"
-                        >
-                          Activate
-                        </button>
-                      )}
+        {/* Mobile Card View */}
+        <div className="block sm:hidden">
+          {loading ? (
+            <div className="p-8 text-center">
+              <div className="flex flex-col items-center gap-3">
+                <svg className="animate-spin h-6 w-6 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span className="text-gray-600 text-sm">Loading languages...</span>
+              </div>
+            </div>
+          ) : languages.length === 0 ? (
+            <div className="p-8 text-center">
+              <div className="flex flex-col items-center gap-3">
+                <svg className="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                </svg>
+                <div className="text-center">
+                  <p className="text-gray-600 font-medium">No languages found</p>
+                  <p className="text-gray-500 text-sm">Add your first language above</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="divide-y divide-gray-200">
+              {languages.map((lang, index) => (
+                <div key={lang._id || lang.id} className="p-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                          #{index + 1}
+                        </span>
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          lang.status === 'Active' 
+                            ? 'bg-green-100 text-green-800' 
+                            : 'bg-gray-100 text-gray-800'
+                        }`}>
+                          {lang.status}
+                        </span>
+                      </div>
+                      <h4 className="text-lg font-semibold text-gray-900 mb-2">{lang.name}</h4>
                     </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    <button
+                      onClick={() => handleEdit(lang)}
+                      className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-xs sm:text-sm"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(lang._id || lang.id)}
+                      className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs sm:text-sm"
+                    >
+                      Delete
+                    </button>
+                    {lang.status === 'Active' ? (
+                      <button
+                        onClick={() => handleToggleStatus(lang._id || lang.id)}
+                        className="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-xs sm:text-sm"
+                      >
+                        Deactivate
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => handleToggleStatus(lang._id || lang.id)}
+                        className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-xs sm:text-sm"
+                      >
+                        Activate
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden sm:block">
+          <table className="min-w-full bg-white">
+            <thead>
+              <tr className="bg-gray-100 text-left">
+                <th className="px-4 py-3 border">S.No</th>
+                <th className="px-4 py-3 border">Language</th>
+                <th className="px-4 py-3 border">Status</th>
+                <th className="px-4 py-3 border">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan="4" className="px-4 py-8 text-center text-gray-500">
+                    Loading languages...
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : languages.length === 0 ? (
+                <tr>
+                  <td colSpan="4" className="px-4 py-8 text-center text-gray-500">
+                    No languages found. Add your first language above.
+                  </td>
+                </tr>
+              ) : (
+                languages.map((lang, index) => (
+                  <tr key={lang._id || lang.id}>
+                    <td className="px-4 py-3 border">{index + 1}</td>
+                    <td className="px-4 py-3 border">
+                      {lang.name}
+                    </td>
+                    <td className="px-4 py-3 border">
+                      {lang.status === 'Active' ? (
+                        <span className="inline-block text-xs px-3 py-1 rounded bg-green-200 text-green-800">Active</span>
+                      ) : (
+                        <span className="inline-block text-xs px-3 py-1 rounded bg-gray-300 text-gray-700">Inactive</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 border">
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleEdit(lang)}
+                          className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDelete(lang._id || lang.id)}
+                          className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded"
+                        >
+                          Delete
+                        </button>
+                        {lang.status === 'Active' ? (
+                          <button
+                            onClick={() => handleToggleStatus(lang._id || lang.id)}
+                            className="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded"
+                          >
+                            Deactivate
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleToggleStatus(lang._id || lang.id)}
+                            className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded"
+                          >
+                            Activate
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

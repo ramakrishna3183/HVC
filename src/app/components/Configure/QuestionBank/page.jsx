@@ -263,10 +263,18 @@ const QuestionBankPage = () => {
   };
 
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold">Questions</h1>
-        <div className="flex gap-2">
+    <div className="p-3 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-3 sm:gap-0">
+        <div className="flex flex-col sm:block">
+          <div className="flex items-center justify-between mb-2 sm:mb-0">
+            <h1 className="text-xl sm:text-2xl font-bold">Questions</h1>
+            <button onClick={() => setAddOpen(true)} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded text-sm sm:hidden">
+              <span className="text-lg">+</span>
+              <span>Add</span>
+            </button>
+          </div>
+        </div>
+        <div className="hidden sm:flex gap-2">
           {/* <button 
             onClick={loadQuestions} 
             disabled={loading}
@@ -289,30 +297,31 @@ const QuestionBankPage = () => {
               </>
             )}
           </button> */}
-          <button onClick={() => setAddOpen(true)} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+          <button onClick={() => setAddOpen(true)} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-2 rounded text-sm sm:text-base">
             <span className="text-lg">+</span>
-            <span>Add Question</span>
+            <span className="hidden sm:inline">Add Question</span>
+            <span className="sm:hidden">Add</span>
           </button>
         </div>
       </div>
 
       {/* Search Section */}
-      <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-        <div className="flex flex-col sm:flex-row gap-4 items-center">
+      <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-gray-50 rounded-lg">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center">
           <div className="flex-1 min-w-0">
             <input
               type="text"
               placeholder={`Search by ${searchBy === 'question' ? 'question text' : 'department'}...`}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
             />
           </div>
           <div className="flex items-center gap-3">
             <select
               value={searchBy}
               onChange={(e) => setSearchBy(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
             >
               <option value="question">Search by Question</option>
               <option value="department">Search by Department</option>
@@ -320,7 +329,7 @@ const QuestionBankPage = () => {
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="px-3 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-200 rounded-md transition-colors"
+                className="px-3 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-200 rounded-md transition-colors text-sm"
                 title="Clear search"
               >
                 ✕ Clear
@@ -337,13 +346,13 @@ const QuestionBankPage = () => {
       </div>
 
       {addOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-4xl bg-white rounded shadow-lg">
-            <div className="flex items-center justify-between px-6 py-4 border-b">
-              <h2 className="text-xl font-semibold">Add Question</h2>
-              <button onClick={() => setAddOpen(false)} className="text-gray-600 hover:text-gray-900">✕</button>
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b">
+              <h2 className="text-lg sm:text-xl font-semibold">Add Question</h2>
+              <button onClick={() => setAddOpen(false)} className="text-gray-600 hover:text-gray-900 text-xl">✕</button>
             </div>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <AddQuestion onSubmit={handleCreate} onClose={() => setAddOpen(false)} />
             </div>
           </div>
@@ -351,13 +360,13 @@ const QuestionBankPage = () => {
       )}
 
       {editingQuestion && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-2xl bg-white rounded shadow-lg">
-            <div className="flex items-center justify-between px-6 py-4 border-b">
-              <h2 className="text-xl font-semibold">Edit Question</h2>
-              <button onClick={handleEditCancel} className="text-gray-600 hover:text-gray-900">✕</button>
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b">
+              <h2 className="text-lg sm:text-xl font-semibold">Edit Question</h2>
+              <button onClick={handleEditCancel} className="text-gray-600 hover:text-gray-900 text-xl">✕</button>
             </div>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="space-y-4">
                 {/* Current Values Display */}
                 <div className="bg-gray-50 p-3 rounded-lg">
@@ -375,7 +384,7 @@ const QuestionBankPage = () => {
                   <textarea
                     value={editText}
                     onChange={(e) => setEditText(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
                     placeholder="Enter your question here..."
                     rows="4"
                     required
@@ -388,7 +397,7 @@ const QuestionBankPage = () => {
                   <select
                     value={editDepartment}
                     onChange={(e) => setEditDepartment(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
                     required
                   >
                     <option value="">Select a department</option>
@@ -402,18 +411,18 @@ const QuestionBankPage = () => {
                     </div>
                   )}
                 </div>
-                <div className="flex justify-end space-x-3 pt-4">
+                <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-3 pt-4">
                   <button
                     onClick={handleEditCancel}
                     disabled={editSaving}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 disabled:bg-gray-200 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 disabled:bg-gray-200 disabled:cursor-not-allowed text-sm sm:text-base"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleEditSave}
                     disabled={!editText.trim() || !editDepartment || editSaving}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-sm sm:text-base"
                   >
                     {editSaving ? 'Updating...' : 'Update Question'}
                   </button>
@@ -425,20 +434,20 @@ const QuestionBankPage = () => {
       )}
 
       {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md bg-white rounded shadow-lg p-6">
-            <h3 className="text-xl font-semibold mb-4">Confirm Deletion</h3>
-            <p className="mb-4">Are you sure you want to delete "{deleteConfirm.text}"?</p>
-            <div className="flex justify-end gap-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md bg-white rounded shadow-lg p-4 sm:p-6">
+            <h3 className="text-lg sm:text-xl font-semibold mb-4">Confirm Deletion</h3>
+            <p className="mb-4 text-sm sm:text-base">Are you sure you want to delete "{deleteConfirm.text}"?</p>
+            <div className="flex flex-col sm:flex-row justify-end gap-2">
               <button
                 onClick={confirmDelete}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded"
+                className="w-full sm:w-auto px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded text-sm sm:text-base"
               >
                 Delete
               </button>
               <button
                 onClick={cancelDelete}
-                className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded"
+                className="w-full sm:w-auto px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded text-sm sm:text-base"
               >
                 Cancel
               </button>
@@ -448,78 +457,168 @@ const QuestionBankPage = () => {
       )}
 
       <div className="overflow-x-auto bg-white rounded shadow">
-        <table className="min-w-full bg-white">
-          <thead>
-            <tr className="bg-gray-100 text-left">
-              <th className="px-4 py-3 border">S.No</th>
-              <th className="px-4 py-3 border">Question</th>
-              <th className="px-4 py-3 border">Department</th>
-              <th className="px-4 py-3 border">Status</th>
-              <th className="px-4 py-3 border">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan="5" className="px-4 py-3 border text-center text-gray-500">
-                  Loading questions...
-                </td>
-              </tr>
-            ) : filteredQuestions.length === 0 ? (
-              <tr>
-                <td colSpan="5" className="px-4 py-3 border text-center text-gray-500">
-                  {searchTerm ? `No questions found matching "${searchTerm}". Try a different search term.` : 'No questions found. Add your first question!'}
-                </td>
-              </tr>
-            ) : (
-              filteredQuestions.map((q, index) => (
-                <tr 
+        {/* Mobile Card View */}
+        <div className="block sm:hidden">
+          {loading ? (
+            <div className="p-8 text-center">
+              <div className="flex flex-col items-center gap-3">
+                <svg className="animate-spin h-6 w-6 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span className="text-gray-600 text-sm">Loading questions...</span>
+              </div>
+            </div>
+          ) : filteredQuestions.length === 0 ? (
+            <div className="p-8 text-center">
+              <div className="flex flex-col items-center gap-3">
+                <svg className="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div className="text-center">
+                  <p className="text-gray-600 font-medium">
+                    {searchTerm ? `No questions found matching "${searchTerm}"` : 'No questions found'}
+                  </p>
+                  <p className="text-gray-500 text-sm">
+                    {searchTerm ? 'Try a different search term' : 'Add your first question!'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="divide-y divide-gray-200">
+              {filteredQuestions.map((q, index) => (
+                <div 
                   key={q._id || q.id || `question-${index}`} 
-                  className={`text-left transition-all duration-300 ${
+                  className={`p-4 transition-all duration-300 ${
                     newlyAddedQuestion === (q._id || q.id)
                       ? 'bg-green-50 border-l-4 border-l-green-500 shadow-md' 
                       : ''
                   }`}
                 >
-                  <td className="px-4 py-3 border">{index + 1}</td>
-                  <td className="px-4 py-3 border">{q.text}</td>
-                  <td className="px-4 py-3 border">{q.department}</td>
-                  <td className="px-4 py-3 border">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      q.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-                    }`}>
-                      {q.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 border">
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleEdit(q)}
-                        className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded"
-                        title="Edit"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={() => handleDelete(q._id || q.id)}
-                        className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded"
-                        title="Delete"
-                      >
-                        Delete
-                      </button>
-                      <button
-                        onClick={() => handleToggleStatus(q._id || q.id)}
-                        className="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded"
-                      >
-                        {q.status === 'Active' ? 'Deactivate' : 'Activate'}
-                      </button>
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                          #{index + 1}
+                        </span>
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          q.status === 'Active' 
+                            ? 'bg-green-100 text-green-800' 
+                            : 'bg-gray-100 text-gray-800'
+                        }`}>
+                          {q.status}
+                        </span>
+                      </div>
+                      <h4 className="text-lg font-semibold text-gray-900 mb-2">{q.text}</h4>
+                      <div className="text-sm text-gray-600 mb-3">
+                        <span className="font-medium">Department:</span> {q.department}
+                      </div>
                     </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    <button
+                      onClick={() => handleEdit(q)}
+                      className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-xs sm:text-sm"
+                      title="Edit"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(q._id || q.id)}
+                      className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs sm:text-sm"
+                      title="Delete"
+                    >
+                      Delete
+                    </button>
+                    <button
+                      onClick={() => handleToggleStatus(q._id || q.id)}
+                      className="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-xs sm:text-sm"
+                    >
+                      {q.status === 'Active' ? 'Deactivate' : 'Activate'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden sm:block">
+          <table className="min-w-full bg-white">
+            <thead>
+              <tr className="bg-gray-100 text-left">
+                <th className="px-4 py-3 border">S.No</th>
+                <th className="px-4 py-3 border">Question</th>
+                <th className="px-4 py-3 border">Department</th>
+                <th className="px-4 py-3 border">Status</th>
+                <th className="px-4 py-3 border">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan="5" className="px-4 py-3 border text-center text-gray-500">
+                    Loading questions...
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : filteredQuestions.length === 0 ? (
+                <tr>
+                  <td colSpan="5" className="px-4 py-3 border text-center text-gray-500">
+                    {searchTerm ? `No questions found matching "${searchTerm}". Try a different search term.` : 'No questions found. Add your first question!'}
+                  </td>
+                </tr>
+              ) : (
+                filteredQuestions.map((q, index) => (
+                  <tr 
+                    key={q._id || q.id || `question-${index}`} 
+                    className={`text-left transition-all duration-300 ${
+                      newlyAddedQuestion === (q._id || q.id)
+                        ? 'bg-green-50 border-l-4 border-l-green-500 shadow-md' 
+                        : ''
+                    }`}
+                  >
+                    <td className="px-4 py-3 border">{index + 1}</td>
+                    <td className="px-4 py-3 border">{q.text}</td>
+                    <td className="px-4 py-3 border">{q.department}</td>
+                    <td className="px-4 py-3 border">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        q.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                      }`}>
+                        {q.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 border">
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleEdit(q)}
+                          className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded"
+                          title="Edit"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDelete(q._id || q.id)}
+                          className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded"
+                          title="Delete"
+                        >
+                          Delete
+                        </button>
+                        <button
+                          onClick={() => handleToggleStatus(q._id || q.id)}
+                          className="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded"
+                        >
+                          {q.status === 'Active' ? 'Deactivate' : 'Activate'}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

@@ -50,6 +50,7 @@ const Navbar = ({ children }) => {
   const pathname = usePathname();
   const { data: session } = useSession();
   const [isDark, setIsDark] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     console.log("Navbar - Session:", session);
@@ -102,9 +103,11 @@ const Navbar = ({ children }) => {
   const activeItem = routeToId(pathname);
 
   const activeClasses = isDark
-    ? 'bg-blue-900/40 text-blue-300 border-l-4 border-blue-400 active'
-    : 'bg-blue-100 text-blue-800 border-l-4 border-blue-500 active';
-  const inactiveClasses = 'text-white hover:bg-gray-700';
+    ? 'bg-blue-900/60 text-blue-200 border-l-4 border-blue-400 active shadow-lg'
+    : 'bg-blue-100 text-blue-900 border-l-4 border-blue-600 active shadow-md';
+  const inactiveClasses = isDark 
+    ? 'text-gray-200 hover:bg-gray-700 hover:text-white' 
+    : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900';
 
   const handleNavClick = async (item) => {
     // Track navigation activity
@@ -122,54 +125,106 @@ const Navbar = ({ children }) => {
       console.warn('⚠ Failed to track navigation activity:', error);
     }
     
+    // Close mobile menu when navigating
+    setIsMobileMenuOpen(false);
     router.push(item.path);
   };
 
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
+
+  // Close mobile menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (isMobileMenuOpen && !event.target.closest('.sidebar') && !event.target.closest('.hamburger')) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+
+    if (isMobileMenuOpen) {
+      document.addEventListener('click', handleClickOutside);
+      // Prevent body scroll when menu is open
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+      document.body.style.overflow = 'unset';
+    };
+  }, [isMobileMenuOpen]);
+
   return (
     <div className={`${isDark ? 'bg-gray-900' : 'bg-gray-100'} navbar-container`}>
+      {/* Mobile Header */}
+      <div className="mobile-header">
+        <div className="flex items-center space-x-3">
+          <Image
+            src="/logo.png"
+            alt="HVC Logo"
+            width={32}
+            height={32}
+            className="w-8 h-8 object-contain"
+            priority
+          />
+          <h1>HVC Portal</h1>
+        </div>
+        <div className="hamburger" onClick={toggleMobileMenu}>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+
       {/* Sidebar */}
-      <div className="w-64 bg-gray-800 text-white sidebar">
+      <div className={`w-64 bg-gray-800 text-white sidebar ${isMobileMenuOpen ? 'open' : ''}`}>
         {/* Header */}
         <div className="p-6 border-b border-gray-700">
           <div className="flex items-center space-x-3">
             <Image
               src="/logo.png"
-              alt ="HVC Logo"
+              alt="HVC Logo"
               width={40}
               height={40}
               className="w-10 h-10 object-contain"
               priority
             />
-            <h1 className="text-xl font-bold">HVC Portal</h1>
+            <h1 className="text-xl font-bold text-white">HVC Portal</h1>
           </div>
         </div>
 
-        {/* Navigation Items */}
-        <nav className="mt-6">
-          {navItems.map((item) => (
-            <div key={item.id}>
-              <button
-                onClick={() => handleNavClick(item)}
-                className={`w-full flex items-center px-6 py-3 text-left nav-item ${
-                  activeItem === item.id ? activeClasses : inactiveClasses
-                }`}
-              >
-                <div className="flex items-center">
-                  <item.icon />
-                  <span className="ml-3">{item.label}</span>
-                </div>
-              </button>
-            </div>
-          ))}
-        </nav>
+        {/* Navigation Items Container */}
+        <div className="flex-1 flex flex-col">
+          {/* Navigation Items */}
+          <nav className="mt-6 flex-1">
+            {navItems.map((item) => (
+              <div key={item.id}>
+                <button
+                  onClick={() => handleNavClick(item)}
+                  className={`w-full flex items-center px-6 py-3 text-left nav-item transition-all duration-200 ${
+                    activeItem === item.id ? activeClasses : inactiveClasses
+                  }`}
+                >
+                  <div className="flex items-center">
+                    <item.icon />
+                    <span className={`ml-3 font-medium ${activeItem === item.id ? 'text-blue-200' : 'text-gray-200'}`}>{item.label}</span>
+                  </div>
+                </button>
+              </div>
+            ))}
+          </nav>
 
-        {/* Logout Button */}
-        <div className="absolute bottom-6 left-6">
-          <LogoutButton className="w-full">
-            <div className="logout">
-              Logout
-            </div>
-          </LogoutButton>
+          {/* Logout Button - Fixed at bottom with proper spacing */}
+          <div className="p-3 border-t border-gray-700 bg-gray-800">
+            <LogoutButton className="logout-btn">
+              <svg className="logout-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              <span className="logout-text">Logout</span>
+            </LogoutButton>
+          </div>
         </div>
       </div>
 
@@ -179,7 +234,7 @@ const Navbar = ({ children }) => {
         <div className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} shadow-sm border-b px-6 py-4`}>
           <div className="flex items-center justify-between">
             {/* Left Section */}
-            <div>
+            <div className="flex items-center space-x-4">
               <h2 className={`text-2xl font-bold ${isDark ? 'text-gray-100' : 'text-gray-800'}`}>
                 Welcome To HVC Portal
               </h2>
@@ -187,17 +242,8 @@ const Navbar = ({ children }) => {
 
             {/* Right Section */}
             <div className="flex items-center space-x-4">
-              {/* Theme Toggle Button */}
-              <button 
-                onClick={toggleTheme} 
-                aria-label="Toggle theme" 
-                className={`p-2 rounded-full icon-button ${isDark ? 'text-gray-300 hover:text-white hover:bg-gray-700' : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'}`}
-              >
-                {isDark ? <MoonIcon /> : <SunIcon />}
-              </button>
-
               {/* User Info */}
-              <div className="flex items-center space-x-3 ml-4">
+              <div className="flex items-center space-x-3">
                 <span className={`${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
                   {session?.user?.username || session?.user?.name || 'User'}
                 </span>

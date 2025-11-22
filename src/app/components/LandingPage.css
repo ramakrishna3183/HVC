@@ -1,0 +1,458 @@
+/* Custom Animations for Landing Page */
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(180deg);
+  }
+}
+
+@keyframes float-medium {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-15px) rotate(-180deg);
+  }
+}
+
+@keyframes float-fast {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-25px) rotate(90deg);
+  }
+}
+
+@keyframes gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes progress-bar {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(37, 99, 235, 0.8);
+  }
+}
+
+@keyframes typewriter {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes blink-caret {
+  from, to {
+    border-color: transparent;
+  }
+  50% {
+    border-color: #3b82f6;
+  }
+}
+
+/* Animation Classes */
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.animate-float-medium {
+  animation: float-medium 4s ease-in-out infinite;
+}
+
+.animate-float-fast {
+  animation: float-fast 3s ease-in-out infinite;
+}
+
+.animate-gradient-shift {
+  background-size: 200% 200%;
+  animation: gradient-shift 8s ease infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
+.animate-progress-bar {
+  animation: progress-bar 3s ease-in-out forwards;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Gradient Text Effect */
+.gradient-text {
+  background: linear-gradient(45deg, #3b82f6, #2563eb, #1d4ed8);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 3s ease infinite;
+}
+
+/* Enhanced Logo Styles */
+.logo-gradient {
+  background: linear-gradient(135deg, #3b82f6, #2563eb, #1d4ed8);
+  background-size: 200% 200%;
+  animation: gradient-shift 4s ease infinite;
+}
+
+/* Logo Container Responsive Sizing */
+.logo-container {
+  position: relative;
+  margin: 0 auto;
+  aspect-ratio: 1;
+}
+
+/* Responsive Logo Sizes */
+.logo-container {
+  width: 5rem; /* 80px - Mobile */
+  height: 5rem; /* 80px - Mobile */
+}
+
+@media (min-width: 480px) {
+  .logo-container {
+    width: 6rem; /* 96px - Small Mobile */
+    height: 6rem; /* 96px - Small Mobile */
+  }
+}
+
+@media (min-width: 640px) {
+  .logo-container {
+    width: 8rem; /* 128px - Tablet */
+    height: 8rem; /* 128px - Tablet */
+  }
+}
+
+@media (min-width: 768px) {
+  .logo-container {
+    width: 9rem; /* 144px - Large Tablet */
+    height: 9rem; /* 144px - Large Tablet */
+  }
+}
+
+@media (min-width: 1024px) {
+  .logo-container {
+    width: 10rem; /* 160px - Desktop */
+    height: 10rem; /* 160px - Desktop */
+  }
+}
+
+@media (min-width: 1280px) {
+  .logo-container {
+    width: 11rem; /* 176px - Large Desktop */
+    height: 11rem; /* 176px - Large Desktop */
+  }
+}
+
+@media (min-width: 1536px) {
+  .logo-container {
+    width: 12rem; /* 192px - Extra Large Desktop */
+    height: 12rem; /* 192px - Extra Large Desktop */
+  }
+}
+
+/* Logo Image Optimization */
+.logo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transition: all 1s ease;
+}
+
+/* Fallback Logo Text Sizing */
+.fallback-text {
+  font-size: 1rem; /* 16px - Mobile */
+  line-height: 1;
+}
+
+@media (min-width: 480px) {
+  .fallback-text {
+    font-size: 1.125rem; /* 18px - Small Mobile */
+  }
+}
+
+@media (min-width: 640px) {
+  .fallback-text {
+    font-size: 1.5rem; /* 24px - Tablet */
+  }
+}
+
+@media (min-width: 768px) {
+  .fallback-text {
+    font-size: 1.875rem; /* 30px - Large Tablet */
+  }
+}
+
+@media (min-width: 1024px) {
+  .fallback-text {
+    font-size: 2.25rem; /* 36px - Desktop */
+  }
+}
+
+@media (min-width: 1280px) {
+  .fallback-text {
+    font-size: 2.5rem; /* 40px - Large Desktop */
+  }
+}
+
+@media (min-width: 1536px) {
+  .fallback-text {
+    font-size: 2.75rem; /* 44px - Extra Large Desktop */
+  }
+}
+
+/* Logo Ring Animation */
+.logo-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #3b82f6, #2563eb, #1d4ed8, #3b82f6);
+  padding: 3px;
+  transform: scale(1.2);
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.logo-ring.active {
+  opacity: 0.3;
+  animation: spin-slow 8s linear infinite;
+}
+
+.logo-ring-inner {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #1e3a8a, #1e40af, #1d4ed8);
+  border-radius: 50%;
+}
+
+/* Floating Elements */
+.floating-element {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.floating-element:nth-child(2n) {
+  animation: float-medium 4s ease-in-out infinite;
+}
+
+.floating-element:nth-child(3n) {
+  animation: float-fast 3s ease-in-out infinite;
+}
+
+/* Mobile-First Responsive Design */
+/* Base mobile styles (320px+) */
+.landing-page-container {
+  min-height: 100vh;
+  padding: 0.5rem;
+}
+
+.landing-content {
+  max-width: 20rem; /* 320px */
+  padding: 0.5rem;
+}
+
+/* Small mobile (480px+) */
+@media (min-width: 480px) {
+  .landing-page-container {
+    padding: 1rem;
+  }
+  
+  .landing-content {
+    max-width: 24rem; /* 384px */
+    padding: 1rem;
+  }
+}
+
+/* Tablet (640px+) */
+@media (min-width: 640px) {
+  .landing-page-container {
+    padding: 1.5rem;
+  }
+  
+  .landing-content {
+    max-width: 28rem; /* 448px */
+    padding: 1.5rem;
+  }
+}
+
+/* Large tablet (768px+) */
+@media (min-width: 768px) {
+  .landing-content {
+    max-width: 32rem; /* 512px */
+  }
+}
+
+/* Desktop (1024px+) */
+@media (min-width: 1024px) {
+  .landing-content {
+    max-width: 36rem; /* 576px */
+  }
+}
+
+/* Large desktop (1280px+) */
+@media (min-width: 1280px) {
+  .landing-content {
+    max-width: 42rem; /* 672px */
+  }
+}
+
+/* Extra large desktop (1536px+) */
+@media (min-width: 1536px) {
+  .landing-content {
+    max-width: 48rem; /* 768px */
+  }
+}
+
+/* Responsive Animations */
+@media (max-width: 640px) {
+  .animate-float-slow,
+  .animate-float-medium,
+  .animate-float-fast {
+    animation-duration: 10s; /* Slower on mobile for better performance */
+  }
+  
+  .animate-gradient-shift {
+    animation-duration: 12s; /* Slower gradient shift on mobile */
+  }
+  
+  .animate-spin-slow {
+    animation-duration: 12s; /* Slower ring rotation on mobile */
+  }
+}
+
+/* Mobile Performance Optimizations */
+@media (max-width: 768px) {
+  .floating-element {
+    will-change: auto; /* Reduce will-change on mobile */
+  }
+  
+  .logo-container,
+  .logo-image,
+  .logo-ring {
+    will-change: transform, opacity;
+  }
+}
+
+/* Logo Performance Optimizations */
+.logo-container,
+.logo-image,
+.logo-ring,
+.fallback-logo {
+  will-change: transform, opacity;
+}
+
+.logo-image {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+/* Performance Optimizations */
+.animate-float-slow,
+.animate-float-medium,
+.animate-float-fast,
+.animate-gradient-shift,
+.animate-spin-slow,
+.animate-progress-bar {
+  will-change: transform, opacity;
+}
+
+/* Mobile Touch Optimizations */
+@media (max-width: 768px) {
+  /* Prevent zoom on double tap */
+  * {
+    touch-action: manipulation;
+  }
+  
+  /* Optimize scrolling */
+  .landing-page-container {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  
+  /* Optimize text rendering */
+  .gradient-text,
+  h1,
+  p {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* High DPI Mobile Displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .logo-image {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+  }
+}
+
+/* Landscape Mobile Optimization */
+@media (max-width: 768px) and (orientation: landscape) {
+  .landing-content {
+    max-width: 90vw;
+    padding: 0.5rem;
+  }
+  
+  .logo-container {
+    width: 4rem;
+    height: 4rem;
+  }
+  
+  .fallback-text {
+    font-size: 0.875rem;
+  }
+  
+  h1 {
+    font-size: 1.25rem !important;
+  }
+  
+  p {
+    font-size: 0.875rem !important;
+  }
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-medium,
+  .animate-float-fast,
+  .animate-gradient-shift,
+  .animate-spin-slow,
+  .animate-progress-bar {
+    animation: none;
+  }
+}

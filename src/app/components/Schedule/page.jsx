@@ -842,11 +842,11 @@ const SchedulePage = () => {
   }, [query]);
 
   return (
-    <div className="p-6">
+    <div className="p-3 sm:p-6">
       {/* Header with Search and Schedule Button */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row items-center justify-between mb-4 sm:mb-6 gap-4 sm:gap-0">
         {/* Search Section */}
-        <div className="flex-1 max-w-2xl">
+        <div className="flex-1 max-w-2xl w-full">
           <div className="flex w-full rounded-full border border-indigo-300 overflow-hidden shadow-sm">
             <input
               type="text"
@@ -860,22 +860,22 @@ const SchedulePage = () => {
                 }
               }}
               placeholder="Search With Department Name, Doctor Name....."
-              className="flex-1 px-5 py-3 outline-none"
+              className="flex-1 px-3 sm:px-5 py-2 sm:py-3 outline-none text-base sm:text-sm"
             />
             <button 
               onClick={handleSearch}
-              className="px-5 bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center transition-colors"
+              className="px-3 sm:px-5 bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center transition-colors"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z" />
               </svg>
             </button>
             {query && (
               <button
                 onClick={handleClearSearch}
-                className="px-5 bg-red-600 hover:bg-red-700 text-white flex items-center justify-center transition-colors"
+                className="px-3 sm:px-5 bg-red-600 hover:bg-red-700 text-white flex items-center justify-center transition-colors"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -884,7 +884,7 @@ const SchedulePage = () => {
         </div>
 
         {/* Schedule Button */}
-        <div className="flex gap-2">
+        <div className="flex gap-2 w-full sm:w-auto">
           <button 
             onClick={() => {
               console.log('Refresh button clicked!');
@@ -894,7 +894,7 @@ const SchedulePage = () => {
               fetchLanguages();
             }}
             disabled={loading || loadingDoctors || loadingQuestions || loadingLanguages}
-            className="px-4 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium flex items-center gap-2 disabled:bg-green-400 disabled:cursor-not-allowed"
+            className="px-3 sm:px-4 py-2 sm:py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium flex items-center gap-2 disabled:bg-green-400 disabled:cursor-not-allowed text-sm sm:text-base flex-1 sm:flex-none"
             title="Refresh schedules data"
           >
             {loading || loadingDoctors || loadingQuestions || loadingLanguages ? (
@@ -916,7 +916,7 @@ const SchedulePage = () => {
               console.log('Modal state set to:', true);
               console.log('Current modal state:', isScheduleModalOpen);
             }}
-            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium"
+            className="px-4 sm:px-6 py-2 sm:py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium text-sm sm:text-base flex-1 sm:flex-none"
           >
             Schedule
           </button>
@@ -927,135 +927,245 @@ const SchedulePage = () => {
       <div className="bg-white rounded-xl shadow overflow-hidden">
         {/* Search Results Counter */}
         {query && (
-          <div className="px-6 py-3 bg-blue-50 border-b border-blue-200">
-            <div className="flex items-center justify-between">
+          <div className="px-4 sm:px-6 py-3 bg-blue-50 border-b border-blue-200">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-0">
               <div className="flex items-center gap-2">
-                <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z" />
                 </svg>
-                <span className="text-blue-800 font-medium">
+                <span className="text-blue-800 font-medium text-sm sm:text-base">
                   Search Results for "{query}"
                 </span>
               </div>
-              <div className="text-sm text-blue-600">
+              <div className="text-xs sm:text-sm text-blue-600">
                 Found {filteredRows.length} schedule{filteredRows.length !== 1 ? 's' : ''}
               </div>
             </div>
           </div>
         )}
 
-        <table className="min-w-full">
-          <thead>
-            <tr className="bg-gray-50 text-left">
-              <th className="px-4 py-3 border-b">S.No</th>
-              <th className="px-4 py-3 border-b">Doctor Name</th>
-              <th className="px-4 py-3 border-b">Department Name</th>
-              <th className="px-4 py-3 border-b">Question Name</th>
-              <th className="px-4 py-3 border-b">Languages</th>
-              <th className="px-4 py-3 border-b">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan="6" className="px-4 py-8 text-center">
-                  <div className="flex flex-col items-center gap-3">
-                    <svg className="animate-spin h-8 w-8 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    <span className="text-gray-600 font-medium">Loading schedules...</span>
-                  </div>
-                </td>
-              </tr>
-            ) : error ? (
-              <tr>
-                <td colSpan="6" className="px-4 py-8 text-center">
-                  <div className="flex flex-col items-center gap-3">
-                    <svg className="h-12 w-12 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    <div className="text-center">
-                      <p className="text-red-600 font-medium mb-2">Failed to load schedules</p>
-                      <p className="text-gray-600 text-sm mb-3">{error}</p>
-                      <button 
-                        onClick={handleRetry}
-                        className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm"
-                      >
-                        Retry
-                      </button>
+        {/* Mobile Card View */}
+        <div className="block sm:hidden">
+          {loading ? (
+            <div className="p-8 text-center">
+              <div className="flex flex-col items-center gap-3">
+                <svg className="animate-spin h-6 w-6 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span className="text-gray-600 text-sm">Loading schedules...</span>
+              </div>
+            </div>
+          ) : error ? (
+            <div className="p-8 text-center">
+              <div className="flex flex-col items-center gap-3">
+                <svg className="h-12 w-12 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div className="text-center">
+                  <p className="text-red-600 font-medium mb-2">Failed to load schedules</p>
+                  <p className="text-gray-600 text-sm mb-3">{error}</p>
+                  <button 
+                    onClick={handleRetry}
+                    className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm"
+                  >
+                    Retry
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : currentRows.length === 0 ? (
+            <div className="p-8 text-center">
+              <div className="flex flex-col items-center gap-3">
+                <svg className="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <div className="text-center">
+                  <p className="text-gray-600 font-medium">No schedules found</p>
+                  <p className="text-gray-500 text-sm">Add your first schedule!</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="divide-y divide-gray-200">
+              {currentRows.map((r, index) => (
+                <div key={r._id || r.id} className="p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                          #{showAllSchedules ? index + 1 : startIndex + index + 1}
+                        </span>
+                      </div>
+                      <h4 className="text-lg font-semibold text-gray-900 mb-2">{r.doctor}</h4>
+                      <div className="space-y-1 text-sm text-gray-600">
+                        <div>
+                          <span className="font-medium">Department:</span> {r.department}
+                        </div>
+                        <div>
+                          <span className="font-medium">Languages:</span> {Array.isArray(r.languages) ? r.languages.join(', ') : r.languages}
+                        </div>
+                        <div>
+                          <span className="font-medium">Questions:</span> 
+                          <button 
+                            onClick={() => {
+                              setSelectedQuestions(r.question);
+                              setShowQuestionsModal(true);
+                            }}
+                            className="ml-2 text-blue-600 hover:text-blue-800 font-medium underline cursor-pointer"
+                          >
+                            View ({r.question.length})
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </td>
-              </tr>
-            ) : currentRows.length === 0 ? (
-              <tr>
-                <td colSpan="6" className="px-4 py-3 border text-center text-gray-500">
-                  No schedules found. Add your first schedule!
-                </td>
-              </tr>
-            ) : (
-              currentRows.map((r, index) => (
-                <tr key={r._id || r.id} className="odd:bg-white even:bg-gray-50">
-                  <td className="px-4 py-3 border-b">
-                    {showAllSchedules ? index + 1 : startIndex + index + 1}
-                  </td>
-                  <td className="px-4 py-3 border-b">{r.doctor}</td>
-                  <td className="px-4 py-3 border-b">{r.department}</td>
-                  <td className="px-4 py-3 border-b">
+                  <div className="flex flex-wrap gap-2">
                     <button 
-                      onClick={() => {
-                        setSelectedQuestions(r.question);
-                        setShowQuestionsModal(true);
-                      }}
-                      className="text-blue-600 hover:text-blue-800 font-medium underline cursor-pointer"
+                      onClick={() => handleView(r)}
+                      className="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded text-xs transition-colors"
                     >
-                      View ({r.question.length})
+                      View
                     </button>
-                  </td>
-                  <td className="px-4 py-3 border-b">
-                    {Array.isArray(r.languages) ? r.languages.join(', ') : r.languages}
-                  </td>
-                  <td className="px-4 py-3 border-b">
-                    <div className="flex gap-2">
-                      <button 
-                        onClick={() => handleView(r)}
-                        className="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded text-sm transition-colors"
-                      >
-                        View
-                      </button>
-                      <button 
-                        onClick={() => handleEdit(r)}
-                        className="px-3 py-1 bg-yellow-500 hover:bg-yellow-600 text-white rounded text-sm transition-colors"
-                      >
-                        Edit
-                      </button>
-                      <button 
-                        onClick={() => handleDelete(r._id || r.id)}
-                        disabled={isDeleting}
-                        className={`px-3 py-1 rounded text-sm transition-colors ${
-                          isDeleting 
-                            ? 'bg-gray-400 cursor-not-allowed' 
-                            : 'bg-red-500 hover:bg-red-600 text-white'
-                        }`}
-                      >
-                        {isDeleting ? 'Deleting...' : 'Delete'}
-                      </button>
+                    <button 
+                      onClick={() => handleEdit(r)}
+                      className="px-3 py-1 bg-yellow-500 hover:bg-yellow-600 text-white rounded text-xs transition-colors"
+                    >
+                      Edit
+                    </button>
+                    <button 
+                      onClick={() => handleDelete(r._id || r.id)}
+                      disabled={isDeleting}
+                      className={`px-3 py-1 rounded text-xs transition-colors ${
+                        isDeleting 
+                          ? 'bg-gray-400 cursor-not-allowed' 
+                          : 'bg-red-500 hover:bg-red-600 text-white'
+                      }`}
+                    >
+                      {isDeleting ? 'Deleting...' : 'Delete'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden sm:block">
+          <table className="min-w-full">
+            <thead>
+              <tr className="bg-gray-50 text-left">
+                <th className="px-4 py-3 border-b">S.No</th>
+                <th className="px-4 py-3 border-b">Doctor Name</th>
+                <th className="px-4 py-3 border-b">Department Name</th>
+                <th className="px-4 py-3 border-b">Question Name</th>
+                <th className="px-4 py-3 border-b">Languages</th>
+                <th className="px-4 py-3 border-b">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan="6" className="px-4 py-8 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <svg className="animate-spin h-8 w-8 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      <span className="text-gray-600 font-medium">Loading schedules...</span>
                     </div>
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : error ? (
+                <tr>
+                  <td colSpan="6" className="px-4 py-8 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <svg className="h-12 w-12 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <div className="text-center">
+                        <p className="text-red-600 font-medium mb-2">Failed to load schedules</p>
+                        <p className="text-gray-600 text-sm mb-3">{error}</p>
+                        <button 
+                          onClick={handleRetry}
+                          className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm"
+                        >
+                          Retry
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              ) : currentRows.length === 0 ? (
+                <tr>
+                  <td colSpan="6" className="px-4 py-3 border text-center text-gray-500">
+                    No schedules found. Add your first schedule!
+                  </td>
+                </tr>
+              ) : (
+                currentRows.map((r, index) => (
+                  <tr key={r._id || r.id} className="odd:bg-white even:bg-gray-50">
+                    <td className="px-4 py-3 border-b">
+                      {showAllSchedules ? index + 1 : startIndex + index + 1}
+                    </td>
+                    <td className="px-4 py-3 border-b">{r.doctor}</td>
+                    <td className="px-4 py-3 border-b">{r.department}</td>
+                    <td className="px-4 py-3 border-b">
+                      <button 
+                        onClick={() => {
+                          setSelectedQuestions(r.question);
+                          setShowQuestionsModal(true);
+                        }}
+                        className="text-blue-600 hover:text-blue-800 font-medium underline cursor-pointer"
+                      >
+                        View ({r.question.length})
+                      </button>
+                    </td>
+                    <td className="px-4 py-3 border-b">
+                      {Array.isArray(r.languages) ? r.languages.join(', ') : r.languages}
+                    </td>
+                    <td className="px-4 py-3 border-b">
+                      <div className="flex gap-2">
+                        <button 
+                          onClick={() => handleView(r)}
+                          className="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded text-sm transition-colors"
+                        >
+                          View
+                        </button>
+                        <button 
+                          onClick={() => handleEdit(r)}
+                          className="px-3 py-1 bg-yellow-500 hover:bg-yellow-600 text-white rounded text-sm transition-colors"
+                        >
+                          Edit
+                        </button>
+                        <button 
+                          onClick={() => handleDelete(r._id || r.id)}
+                          disabled={isDeleting}
+                          className={`px-3 py-1 rounded text-sm transition-colors ${
+                            isDeleting 
+                              ? 'bg-gray-400 cursor-not-allowed' 
+                              : 'bg-red-500 hover:bg-red-600 text-white'
+                          }`}
+                        >
+                          {isDeleting ? 'Deleting...' : 'Delete'}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
 
         {/* Pagination and Show All Section */}
         <div className="p-4 border-t border-gray-200">
           {/* Show All Button and Status */}
-          <div className="flex justify-center items-center gap-4 mb-4">
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4 mb-4">
             <button 
               onClick={handleShowAll}
-              className={`px-6 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+              className={`px-4 sm:px-6 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                 showAllSchedules 
                   ? 'bg-green-600 hover:bg-green-700 text-white' 
                   : 'bg-indigo-600 hover:bg-indigo-700 text-white'
@@ -1065,11 +1175,11 @@ const SchedulePage = () => {
             </button>
             
             {showAllSchedules ? (
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-gray-600 text-center sm:text-left">
                 Showing all {filteredRows.length} schedules
               </div>
             ) : (
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-gray-600 text-center sm:text-left">
                 {query ? (
                   <>
                     Search results: {startIndex + 1}-{Math.min(endIndex, filteredRows.length)} of {filteredRows.length} schedules

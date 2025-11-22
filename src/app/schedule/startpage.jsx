@@ -1,13 +1,17 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { 
   trackScheduleStart, 
   trackScheduleComplete, 
   trackWorkflowStepComplete, 
   trackWorkflowStepEdit,
+  trackWorkflowStep,
+  trackWorkflowStepCompleteEnhanced,
+  trackThumbnailActivity,
   getCurrentSessionInfo 
 } from '../utils/activityTracker';
+import { debounce, optimizedFetch, performanceMonitor } from '../utils/performanceOptimizations';
 
 const StartPage = ({ isOpen, onClose, schedule }) => {
   const [formData, setFormData] = useState({
@@ -29,7 +33,8 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
   const [isRecording, setIsRecording] = useState(false);
   const [recognition, setRecognition] = useState(null);
 
-  const steps = [
+  // Memoize steps to prevent unnecessary re-renders
+  const steps = useMemo(() => [
     { id: 1, name: 'Going To Shoot', status: 'failed' },
     { id: 2, name: 'Shoot Completed', status: 'failed' },
     { id: 3, name: 'Video/Shorts Editing', status: 'failed' },
@@ -37,7 +42,7 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
     { id: 5, name: 'Thumbnail & Spell Check', status: 'failed' },
     { id: 6, name: 'SEO Keywords', status: 'failed' },
     { id: 7, name: 'Upload Videos', status: 'failed' }
-  ];
+  ], []);
 
   // Initialize speech recognition
   useEffect(() => {
@@ -92,8 +97,8 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
     }
   }, []);
 
-  // Function to get current step status
-  const getStepStatus = (stepId) => {
+  // Memoized function to get current step status
+  const getStepStatus = useCallback((stepId) => {
     // Check if we have workflow data to determine actual status
     if (workflowId && completedSteps > 0) {
       // For step 1: check if status is "going" (orange) when only step 1 is completed
@@ -151,7 +156,7 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
     
     console.log(`🔍 Step ${stepId} status: ${status} (completedSteps: ${completedSteps})`);
     return status;
-  };
+  }, [workflowId, completedSteps]);
 
   // Voice-to-text functions
   const startRecording = () => {
@@ -317,8 +322,9 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
     }
   }, [isOpen, schedule, workflowStarted]);
 
-  const initializeWorkflow = async () => {
+  const initializeWorkflow = useCallback(async () => {
     try {
+      performanceMonitor.start('initializeWorkflow');
       setLoading(true);
       setError(null);
       
@@ -338,8 +344,7 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
       // Check if workflow already exists for this specific doctor and schedule
       try {
         console.log('🔍 Checking for existing workflows...');
-        const response = await fetch('/api/workflows');
-        const data = await response.json();
+        const data = await optimizedFetch('/api/workflows', {}, `workflows-${schedule._id}`);
         
         if (data.success && data.workflows && Array.isArray(data.workflows)) {
           console.log(`🔍 Found ${data.workflows.length} total workflows`);
@@ -390,6 +395,25 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
                   existingWorkflow.currentStep || 0,
                   steps[existingWorkflow.currentStep || 0]?.name || 'Unknown Step'
                 );
+                
+                // Track workflow continue
+                const nextStep = (existingWorkflow.currentStep || 0) + 1;
+                await trackWorkflowStep(
+                  sessionInfo.currentUser.userId,
+                  sessionInfo.currentUser.username,
+                  schedule._id,
+                  schedule.doctor,
+                  nextStep,
+                  steps[nextStep - 1]?.name || `Step ${nextStep}`,
+                  'continue',
+                  { 
+                    notes: `Workflow continued for ${schedule.doctor} - resuming from step ${nextStep}`,
+                    workflowId: existingWorkflow._id,
+                    previousStep: existingWorkflow.currentStep || 0
+                  }
+                );
+                
+                console.log(`✅ Tracked workflow continue for ${schedule.doctor} - resuming from step ${nextStep}`);
               }
             } catch (error) {
               console.warn('⚠️ Failed to track schedule start activity:', error);
@@ -429,17 +453,14 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
       
       try {
         // Create new workflow for this specific doctor
-        const createResponse = await fetch('/api/workflows', {
+        const createData = await optimizedFetch('/api/workflows', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
           body: JSON.stringify({
             scheduleId: schedule._id,
             doctorName: schedule.doctor,
             departmentName: schedule.department
           })
-        });
+        }, null, 2);
         
         console.log('📤 Creating workflow with data:', {
           scheduleId: schedule._id,
@@ -447,26 +468,7 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
           departmentName: schedule.department
         });
         
-        console.log('📡 Response status:', createResponse.status);
-        
-        if (!createResponse.ok) {
-          const errorText = await createResponse.text();
-          console.error('❌ Workflow creation failed with response:', errorText);
-          
-          // Try to parse the error response as JSON
-          let errorData;
-          try {
-            errorData = JSON.parse(errorText);
-          } catch (parseError) {
-            console.warn('⚠️ Could not parse error response as JSON:', parseError);
-          }
-          
-          // Throw the error for any non-200 responses
-          throw new Error(errorData?.error || `HTTP ${createResponse.status}: ${createResponse.statusText || 'Bad Request'}`);
-        }
-         
-         const createData = await createResponse.json();
-         console.log('📥 Workflow creation response:', createData);
+        console.log('📥 Workflow creation response:', createData);
          
          if (createData.success) {
            setWorkflowId(createData.workflow._id);
@@ -489,6 +491,23 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
                  0,
                  steps[0]?.name || 'Step 1'
                );
+               
+               // Track workflow step start
+               await trackWorkflowStep(
+                 sessionInfo.currentUser.userId,
+                 sessionInfo.currentUser.username,
+                 schedule._id,
+                 schedule.doctor,
+                 1,
+                 steps[0]?.name || 'Step 1',
+                 'start',
+                 { 
+                   notes: `Workflow started for ${schedule.doctor}`,
+                   workflowId: createData.workflow._id
+                 }
+               );
+               
+               console.log(`✅ Tracked workflow start for ${schedule.doctor}`);
              }
            } catch (error) {
              console.warn('⚠️ Failed to track schedule start activity:', error);
@@ -514,16 +533,17 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
       setError(err.message);
     } finally {
       setLoading(false);
+      performanceMonitor.end('initializeWorkflow');
     }
-  };
+  }, [schedule]);
 
-  const handleInputChange = (e) => {
+  const handleInputChange = useCallback((e) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
-  };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -669,13 +689,19 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
             try {
               const sessionInfo = getCurrentSessionInfo();
               if (sessionInfo.currentUser && sessionInfo.currentUser.userId) {
-                await trackWorkflowStepComplete(
+                await trackWorkflowStepCompleteEnhanced(
                   sessionInfo.currentUser.userId,
                   sessionInfo.currentUser.username,
                   schedule._id,
                   schedule.doctor,
                   stepToUpdate,
-                  steps[stepToUpdate - 1]?.name || `Step ${stepToUpdate}`
+                  steps[stepToUpdate - 1]?.name || `Step ${stepToUpdate}`,
+                  30000, // 30 seconds duration
+                  { 
+                    validation: 'Step completed successfully',
+                    formData: cleanFormData,
+                    workflowId: workflowId
+                  }
                 );
                 
                 // Track thumbnail-related activities for steps 4 and 5
@@ -802,97 +828,97 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="bg-gradient-to-br from-white via-blue-50 to-indigo-50 rounded-2xl shadow-2xl border border-gray-100 w-full max-w-5xl max-h-[90vh] overflow-y-auto backdrop-blur-sm">
-      <div className="p-6">
+    <div className="bg-gradient-to-br from-white via-blue-50 to-indigo-50 rounded-xl sm:rounded-2xl shadow-2xl border border-gray-100 w-full max-w-5xl max-h-[90vh] overflow-y-auto backdrop-blur-sm">
+      <div className="p-3 sm:p-6">
         {/* Header with Back Button */}
-        <div className="bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-t-2xl p-6 border-b border-indigo-200">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+        <div className="bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-t-xl sm:rounded-t-2xl p-4 sm:p-6 border-b border-indigo-200">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-0">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
                 
               </div>
-              <h2 className="text-2xl font-bold">Workflow Tracking</h2>
+              <h2 className="text-lg sm:text-2xl font-bold">Workflow Tracking</h2>
             </div>
-                <button
-                  onClick={onClose}
-                  className="w-10 h-10 text-white hover:text-gray-200 transition-all duration-200 flex items-center justify-center hover:scale-110"
-                  title="Close"
-                >
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
+            <button
+              onClick={onClose}
+              className="w-8 h-8 sm:w-10 sm:h-10 text-white hover:text-gray-200 transition-all duration-200 flex items-center justify-center hover:scale-110 self-end sm:self-auto"
+              title="Close"
+            >
+              <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
         </div>
 
         {/* Schedule Details Section */}
         {schedule && (
-          <div className="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-200">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 text-center">Schedule Information</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-white p-4 rounded-lg border border-blue-200 shadow-sm">
+          <div className="p-3 sm:p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-blue-200">
+            <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 text-center">Schedule Information</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+              <div className="bg-white p-3 sm:p-4 rounded-lg border border-blue-200 shadow-sm">
                 <div className="flex items-center gap-2 mb-2">
-                  <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
-                  <span className="font-semibold text-gray-700">Doctor Name</span>
+                  <span className="font-semibold text-gray-700 text-sm sm:text-base">Doctor Name</span>
                 </div>
-                <p className="text-gray-800 text-lg">{schedule.doctor}</p>
+                <p className="text-gray-800 text-base sm:text-lg">{schedule.doctor}</p>
               </div>
               
-              <div className="bg-white p-4 rounded-lg border border-blue-200 shadow-sm">
+              <div className="bg-white p-3 sm:p-4 rounded-lg border border-blue-200 shadow-sm">
                 <div className="flex items-center gap-2 mb-2">
-                  <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                   </svg>
-                  <span className="font-semibold text-gray-700">Department</span>
+                  <span className="font-semibold text-gray-700 text-sm sm:text-base">Department</span>
                 </div>
-                <p className="text-gray-800 text-lg">{schedule.department}</p>
+                <p className="text-gray-800 text-base sm:text-lg">{schedule.department}</p>
               </div>
               
-              <div className="bg-white p-4 rounded-lg border border-blue-200 shadow-sm md:col-span-2">
+              <div className="bg-white p-3 sm:p-4 rounded-lg border border-blue-200 shadow-sm md:col-span-2">
                 <div className="flex items-center gap-2 mb-2">
-                  <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <span className="font-semibold text-gray-700">Questions ({schedule.question ? schedule.question.length : 0})</span>
+                  <span className="font-semibold text-gray-700 text-sm sm:text-base">Questions ({schedule.question ? schedule.question.length : 0})</span>
                 </div>
                 <div className="space-y-2">
                   {schedule.question && Array.isArray(schedule.question) ? (
                     schedule.question.map((q, index) => (
-                      <div key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                        <span className="w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">
+                      <div key={index} className="flex items-start gap-2 sm:gap-3 p-2 sm:p-3 bg-gray-50 rounded-lg">
+                        <span className="w-5 h-5 sm:w-6 sm:h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs sm:text-sm font-bold flex-shrink-0">
                           {index + 1}
                         </span>
-                        <span className="text-gray-700">{q}</span>
+                        <span className="text-gray-700 text-sm sm:text-base">{q}</span>
                       </div>
                     ))
                   ) : (
-                    <p className="text-gray-500 italic">No questions available</p>
+                    <p className="text-gray-500 italic text-sm sm:text-base">No questions available</p>
                   )}
                 </div>
               </div>
               
-              <div className="bg-white p-4 rounded-lg border border-blue-200 shadow-sm md:col-span-2">
+              <div className="bg-white p-3 sm:p-4 rounded-lg border border-blue-200 shadow-sm md:col-span-2">
                 <div className="flex items-center gap-2 mb-2">
-                  <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
                   </svg>
-                  <span className="font-semibold text-gray-700">Languages</span>
+                  <span className="font-semibold text-gray-700 text-sm sm:text-base">Languages</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {schedule.languages && Array.isArray(schedule.languages) ? (
                     schedule.languages.map((lang, index) => (
-                      <span key={index} className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                      <span key={index} className="px-2 sm:px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs sm:text-sm font-medium">
                         {lang}
                       </span>
                     ))
                   ) : schedule.languages ? (
-                    <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
+                    <span className="px-2 sm:px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs sm:text-sm font-medium">
                       {schedule.languages}
                     </span>
                   ) : (
-                    <p className="text-gray-500 italic">No languages specified</p>
+                    <p className="text-gray-500 italic text-sm sm:text-base">No languages specified</p>
                   )}
                 </div>
               </div>
@@ -948,11 +974,11 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
           )}
           
           <div className="flex items-center justify-center">
-            <div className="flex items-center space-x-2 sm:space-x-4 lg:space-x-8 flex-wrap justify-center">
+            <div className="flex items-center space-x-1 sm:space-x-2 md:space-x-4 lg:space-x-8 flex-wrap justify-center">
               {steps.map((step, index) => (
-                <div key={step.id} className="flex flex-col items-center mb-4">
+                <div key={step.id} className="flex flex-col items-center mb-3 sm:mb-4">
                   {/* Step Circle */}
-                  <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 mb-2 sm:mb-3 ${
+                  <div className={`w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 mb-1 sm:mb-2 md:mb-3 ${
                     getStepStatus(step.id) === 'completed' ? 'bg-gradient-to-r from-green-500 to-emerald-500 shadow-green-200' : 
                     getStepStatus(step.id) === 'going' ? 'bg-gradient-to-r from-orange-500 to-amber-500 shadow-orange-200' :
                     getStepStatus(step.id) === 'active' ? 'bg-gradient-to-r from-blue-500 to-indigo-500 shadow-blue-200 animate-pulse' : 
@@ -960,29 +986,32 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
                     'bg-gradient-to-r from-gray-300 to-gray-400 shadow-gray-200'
                   }`}>
                     {getStepStatus(step.id) === 'completed' && (
-                      <svg className="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <svg className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                     )}
                     {getStepStatus(step.id) === 'going' && (
-                      <svg className="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      <svg className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                       </svg>
                     )}
                     {getStepStatus(step.id) === 'active' && (
-                      <svg className="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      <svg className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                       </svg>
                     )}
                     {getStepStatus(step.id) === 'failed' && (
-                      <svg className="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                      <svg className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                       </svg>
+                    )}
+                    {getStepStatus(step.id) === 'pending' && (
+                      <span className="text-white font-bold text-sm sm:text-base md:text-lg">{step.number}</span>
                     )}
                   </div>
                   
                   {/* Step Label */}
-                  <div className={`px-2 sm:px-3 py-1 sm:py-2 rounded-lg text-xs font-medium text-center max-w-20 sm:max-w-24 transition-all duration-300 ${
+                  <div className={`px-2 sm:px-3 py-1 sm:py-2 rounded-lg text-xs sm:text-sm font-medium text-center max-w-16 sm:max-w-20 md:max-w-24 transition-all duration-300 ${
                     getStepStatus(step.id) === 'completed' ? 'bg-green-100 border border-green-200 text-green-700' :
                      getStepStatus(step.id) === 'going' ? 'bg-orange-100 border border-orange-200 text-orange-700' :
                     getStepStatus(step.id) === 'active' ? 'bg-blue-100 border border-blue-200 text-blue-700' :
@@ -993,7 +1022,7 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
                      {/* Show status indicator for completed steps */}
                      {getStepStatus(step.id) === 'completed' && (
                        <div className="text-xs text-green-600 mt-1">
-                         ✓ Completed
+                         ✓ Done
                        </div>
                      )}
                      {getStepStatus(step.id) === 'going' && (
@@ -1007,16 +1036,19 @@ const StartPage = ({ isOpen, onClose, schedule }) => {
                   {getStepStatus(step.id) === 'completed' && (
                     <button
                       onClick={() => editStep(step.id)}
-                      className="mt-1 px-2 py-1 text-xs bg-blue-500 hover:bg-blue-600 text-white rounded transition-colors duration-200"
+                      className="mt-1 sm:mt-2 px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-all duration-200 hover:scale-105 shadow-sm"
                       title={`Edit Step ${step.id}`}
                     >
-                      Edit
+                      <svg className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                      <span className="hidden sm:inline">Edit</span>
                     </button>
                   )}
                   
                   {/* Connector Line */}
                   {index < steps.length - 1 && (
-                    <div className={`w-8 sm:w-12 lg:w-16 h-0.5 rounded-full transition-all duration-300 ${
+                    <div className={`w-6 sm:w-8 md:w-12 lg:w-16 h-0.5 rounded-full transition-all duration-300 ${
                       getStepStatus(step.id) === 'completed' ? 'bg-green-400' : 
                        getStepStatus(step.id) === 'going' ? 'bg-orange-400' :
                       getStepStatus(step.id) === 'failed' ? 'bg-red-400' : 'bg-gray-300'

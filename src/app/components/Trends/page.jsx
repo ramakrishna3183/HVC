@@ -260,16 +260,16 @@ const TrendsPage = () => {
   };
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
+    <div className="p-3 sm:p-6 bg-gray-50 min-h-screen">
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-4 sm:gap-0">
         <div>
-          <h1 className="text-3xl font-bold text-gray-800">Manage Trends</h1>
-          <p className="text-sm text-gray-600 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">Manage Trends</h1>
+          <p className="text-xs sm:text-sm text-gray-600 mt-1">
             Add YouTube links to trends for dynamic view updates
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto">
           <button
             onClick={async () => {
               console.log('🔄 Manual refresh requested by user');
@@ -277,46 +277,48 @@ const TrendsPage = () => {
               setTrends(updatedTrends);
               alert('Views refreshed from YouTube!');
             }}
-            className="px-4 py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-all duration-200 hover:shadow-lg transform hover:scale-105"
+            className="px-3 sm:px-4 py-2 sm:py-3 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-all duration-200 hover:shadow-lg transform hover:scale-105 text-sm sm:text-base flex-1 sm:flex-none"
             title="Refresh views from YouTube immediately"
           >
-            <div className="flex items-center gap-2">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="flex items-center justify-center gap-2">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              Refresh Views
+              <span className="hidden sm:inline">Refresh Views</span>
+              <span className="sm:hidden">Refresh</span>
             </div>
           </button>
           <button
             onClick={() => setShowAddModal(true)}
-            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-all duration-200 hover:shadow-lg transform hover:scale-105"
+            className="px-4 sm:px-6 py-2 sm:py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-all duration-200 hover:shadow-lg transform hover:scale-105 text-sm sm:text-base flex-1 sm:flex-none"
           >
-            <div className="flex items-center gap-2">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="flex items-center justify-center gap-2">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
               </svg>
-              Add New Trend
+              <span className="hidden sm:inline">Add New Trend</span>
+              <span className="sm:hidden">Add Trend</span>
             </div>
           </button>
         </div>
       </div>
 
       {/* Search Section */}
-      <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-        <div className="flex flex-col sm:flex-row gap-4 items-center">
+      <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-gray-50 rounded-lg">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center">
           <div className="flex-1 min-w-0">
             <input
               type="text"
               placeholder="Search by topic name..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
             />
           </div>
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="px-3 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-200 rounded-md transition-colors"
+              className="px-3 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-200 rounded-md transition-colors text-sm"
               title="Clear search"
             >
               ✕ Clear
@@ -324,7 +326,7 @@ const TrendsPage = () => {
           )}
         </div>
         {searchTerm && (
-          <div className="mt-3 text-sm text-gray-600">
+          <div className="mt-3 text-xs sm:text-sm text-gray-600">
             Found {filteredTrends.length} trend{filteredTrends.length !== 1 ? 's' : ''} 
             {searchTerm && ` matching "${searchTerm}"`}
             {filteredTrends.length > 10 && !showAllTrends && (
@@ -334,9 +336,132 @@ const TrendsPage = () => {
         )}
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
-        <table className="min-w-full">
+      {/* Mobile Card View */}
+      <div className="block sm:hidden">
+        {loading ? (
+          <div className="p-8 text-center">
+            <div className="flex flex-col items-center gap-3">
+              <svg className="animate-spin h-6 w-6 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span className="text-gray-600 text-sm">Loading trends...</span>
+            </div>
+          </div>
+        ) : error ? (
+          <div className="p-8 text-center">
+            <div className="flex flex-col items-center gap-3">
+              <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                <svg className="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-red-600 font-medium">Failed to load trends</p>
+                <p className="text-gray-500 text-sm">{error}</p>
+                <button 
+                  onClick={fetchTrends}
+                  className="mt-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm"
+                >
+                  Retry
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : displayedTrends.length === 0 ? (
+          <div className="p-8 text-center">
+            <div className="flex flex-col items-center gap-3">
+              <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-gray-600 font-medium">
+                  {searchTerm ? `No trends found matching "${searchTerm}"` : 'No trends found'}
+                </p>
+                <p className="text-gray-500 text-sm">
+                  {searchTerm ? 'Try a different search term' : 'Start by adding your first trend'}
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="divide-y divide-gray-200">
+            {displayedTrends.map((trend, index) => (
+              <div key={trend._id || trend.id || index} className="p-4 hover:bg-gray-50 transition-colors duration-150">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                        #{index + 1}
+                      </span>
+                      {trend.youtubeLink && (
+                        <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full flex items-center gap-1">
+                          <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                          Live
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900 text-sm">{trend.topic}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-base font-semibold text-gray-900">{trend.views.toLocaleString()}</span>
+                      <span className="text-xs text-gray-500">views</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => {
+                      setEditingTrend(trend);
+                      setShowAddModal(true);
+                    }}
+                    className="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded text-xs transition-colors"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => {
+                      setTrendToDelete(trend);
+                      setShowDeleteModal(true);
+                    }}
+                    className="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded text-xs transition-colors"
+                  >
+                    Delete
+                  </button>
+                  {trend.youtubeLink && (
+                    <a
+                      href={trend.youtubeLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-xs transition-colors flex items-center gap-1"
+                    >
+                      <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                      </svg>
+                      YouTube
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Desktop Table View */}
+      <div className="hidden sm:block">
+        <div className="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
+          <table className="min-w-full">
           <thead className="bg-gray-100">
             <tr>
               <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-200">
@@ -495,6 +620,7 @@ const TrendsPage = () => {
             )}
           </div>
         )}
+        </div>
       </div>
 
       {/* New Trend Form Modal */}

@@ -1,12 +1,21 @@
 {
   "name": "hvs-portal",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3002",
     "build": "next build",
     "start": "next start -p 3002",
-    "lint": "eslint"
+    "lint": "eslint",
+    "analyze": "cross-env ANALYZE=true next build",
+    "perf": "next build && next start -p 3002",
+    "bundle-analyzer": "npx @next/bundle-analyzer",
+    "lighthouse": "lighthouse http://localhost:3002 --output html --output-path ./lighthouse-report.html",
+    "perf-test": "npm run build && npm run lighthouse",
+    "version:patch": "node update-version.js $(npm version patch --no-git-tag-version | sed 's/v//')",
+    "version:minor": "node update-version.js $(npm version minor --no-git-tag-version | sed 's/v//')",
+    "version:major": "node update-version.js $(npm version major --no-git-tag-version | sed 's/v//')",
+    "version:check": "node -e \"console.log('Current version:', require('./package.json').version)\""
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
@@ -21,9 +30,12 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@next/bundle-analyzer": "^15.5.0",
     "@tailwindcss/postcss": "^4",
+    "cross-env": "^7.0.3",
     "eslint": "^9",
     "eslint-config-next": "15.5.0",
+    "lighthouse": "^12.0.0",
     "tailwindcss": "^4"
   }
 }

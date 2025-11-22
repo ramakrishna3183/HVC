@@ -33,6 +33,61 @@ body {
   overflow-x: hidden;
 }
 
+/* Password Toggle Button Styles */
+.password-input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input {
+  width: 100%;
+  padding-right: 50px; /* Make space for the toggle button */
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  z-index: 10;
+}
+
+.password-toggle-btn:hover {
+  background-color: rgba(59, 130, 246, 0.1);
+  color: #3b82f6;
+  transform: translateY(-50%) scale(1.05);
+}
+
+.password-toggle-btn:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.password-toggle-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.eye-icon {
+  width: 20px;
+  height: 20px;
+  transition: all 0.2s ease;
+}
+
+.password-toggle-btn:hover .eye-icon {
+  stroke-width: 2.5;
+}
+
 /* Custom Scrollbar Styles */
 .custom-scrollbar {
   scrollbar-width: thin;
@@ -774,28 +829,137 @@ body {
   border-left: 3px solid #dc2626;
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
+/* Mobile-first responsive design */
+/* Base mobile styles (up to 640px) */
+@media (max-width: 640px) {
+  .auth-container {
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  
+  .abstract-left {
+    height: 40vh;
+    min-height: 250px;
+    flex: none;
+    position: relative;
+  }
+  
+  .mini-carousel {
+    width: 90vw;
+    max-width: 320px;
+    height: 180px;
+  }
+  
+  .mini-carousel-item {
+    min-width: 90vw;
+    max-width: 320px;
+  }
+  
+  .mini-carousel-track {
+    width: calc(500% + 50px);
+  }
+  
+  .carousel-dots {
+    bottom: -15px;
+  }
+  
+  .dot {
+    width: 5px;
+    height: 5px;
+  }
+  
+  .flowing-curve {
+    width: 80px;
+    height: 200px;
+  }
+  
+  .curve-band-1 {
+    width: 80px;
+    height: 200px;
+  }
+  
+  .curve-band-2 {
+    width: 60px;
+    height: 160px;
+  }
+  
+  .curve-band-3 {
+    width: 40px;
+    height: 120px;
+  }
+  
+  .curve-band-4 {
+    width: 30px;
+    height: 80px;
+  }
+  
+  .forms-right {
+    padding: 1rem;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .formContainer {
+    padding: 1.5rem 1rem;
+    margin: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+  
+  .formContainer h1 {
+    font-size: 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .formSection input[type="text"],
+  .formSection input[type="email"],
+  .formSection input[type="password"] {
+    padding: 0.75rem 0.875rem;
+    padding-right: 2.5rem;
+    font-size: 16px; /* Prevent zoom on iOS */
+  }
+  
+  .formSection button[type="submit"] {
+    padding: 0.875rem 1.25rem;
+    font-size: 0.9rem;
+  }
+  
+  .formSection h3 {
+    font-size: 0.8rem;
+  }
+  
+  /* Hide decorative elements on very small screens */
+  .glow-orb,
+  .particle {
+    display: none;
+  }
+}
+
+/* Small tablets and large phones (641px to 768px) */
+@media (min-width: 641px) and (max-width: 768px) {
   .auth-container {
     flex-direction: column;
   }
   
   .abstract-left {
-    height: 200px;
+    height: 35vh;
+    min-height: 280px;
     flex: none;
   }
   
   .mini-carousel {
-    width: 350px;
-    height: 200px;
+    width: 400px;
+    height: 220px;
   }
   
   .mini-carousel-item {
-    min-width: 350px;
+    min-width: 400px;
   }
   
   .mini-carousel-track {
-    width: calc(500% + 70px);
+    width: calc(500% + 80px);
   }
   
   .carousel-dots {
@@ -843,45 +1007,127 @@ body {
   }
 }
 
-@media (max-width: 480px) {
+/* Tablets (769px to 1024px) */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .auth-container {
+    flex-direction: row;
+  }
+  
+  .abstract-left {
+    flex: 1;
+    height: 100vh;
+  }
+  
+  .mini-carousel {
+    width: 400px;
+    height: 280px;
+  }
+  
+  .mini-carousel-item {
+    min-width: 400px;
+  }
+  
+  .forms-right {
+    flex: 1;
+    padding: 2rem;
+  }
+  
+  .formContainer {
+    max-width: 450px;
+  }
+}
+
+/* Desktop and larger (1025px+) */
+@media (min-width: 1025px) {
+  .auth-container {
+    flex-direction: row;
+  }
+  
+  .abstract-left {
+    flex: 1;
+    height: 100vh;
+  }
+  
+  .mini-carousel {
+    width: 450px;
+    height: 320px;
+  }
+  
+  .mini-carousel-item {
+    min-width: 450px;
+  }
+  
+  .forms-right {
+    flex: 1;
+    padding: 2rem;
+  }
+  
+  .formContainer {
+    max-width: 420px;
+  }
+}
+
+/* Additional mobile optimizations */
+@media (max-width: 640px) {
+  /* Improve touch targets */
+  .formSection button[type="submit"] {
+    min-height: 48px;
+  }
+  
+  .formSection .relative button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  
+  /* Better spacing for mobile */
+  .formSection {
+    gap: 1rem;
+  }
+  
+  /* Improve readability */
+  .formContainer a {
+    padding: 1rem;
+    font-size: 0.9rem;
+  }
+  
+  /* Error message improvements */
+  .formSection .error-text {
+    font-size: 0.8rem;
+    padding: 0.5rem;
+  }
+}
+
+/* Landscape orientation adjustments for mobile */
+@media (max-width: 640px) and (orientation: landscape) {
+  .auth-container {
+    flex-direction: row;
+  }
+  
+  .abstract-left {
+    height: 100vh;
+    flex: 1;
+  }
+  
   .mini-carousel {
     width: 300px;
-    height: 180px;
+    height: 150px;
   }
   
   .mini-carousel-item {
     min-width: 300px;
   }
   
-  .mini-carousel-track {
-    width: calc(500% + 60px);
-  }
-  
-  .carousel-dots {
-    bottom: -15px;
-  }
-  
-  .dot {
-    width: 5px;
-    height: 5px;
+  .forms-right {
+    flex: 1;
+    padding: 1rem;
   }
   
   .formContainer {
-    padding: 1.5rem 1rem;
+    padding: 1rem;
   }
   
   .formContainer h1 {
-    font-size: 1.75rem;
-  }
-  
-  .formSection input[type="text"],
-  .formSection input[type="email"],
-  .formSection input[type="password"] {
-    padding: 0.75rem 0.875rem;
-    padding-right: 2.5rem;
-  }
-  
-  .formSection button[type="submit"] {
-    padding: 0.875rem 1.25rem;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
   }
 }

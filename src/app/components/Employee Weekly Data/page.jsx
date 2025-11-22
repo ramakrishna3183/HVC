@@ -136,7 +136,7 @@ const UsersPage = () => {
     fetchUserData();
   };
 
-  // Helper function to format thumbnail activity display text
+  // Helper function to format thumbnail activity display text with clean, user-friendly descriptions
   const getThumbnailActivityDisplayText = (activity) => {
     const action = activity.action.replace('thumbnail_', '');
     
@@ -167,31 +167,232 @@ const UsersPage = () => {
       // Check if there's a doctor ID that we can use
       const doctorId = activity.doctorId || activity.doctor?.id || activity.details?.doctorId;
       if (doctorId && doctorId !== 'null' && doctorId !== 'undefined') {
-        doctorName = `Doctor ID: ${doctorId}`;
+        doctorName = `Dr. ${doctorId}`;
       } else {
-        doctorName = 'Unknown Doctor';
+        // Skip activities without valid doctor names
+        return `🖼️ ${action.charAt(0).toUpperCase() + action.slice(1)} thumbnail (Doctor info unavailable)`;
       }
     }
     
     switch (action) {
       case 'create':
-        return `Thumbnail created for ${doctorName}`;
+        return `🖼️ Created thumbnail for ${doctorName}`;
       case 'view':
-        return `Viewed thumbnail for ${doctorName}`;
+        return `👁️ Viewed thumbnail for ${doctorName}`;
       case 'edit':
-        return `Edited thumbnail for ${doctorName}`;
+        return `✏️ Edited thumbnail for ${doctorName}`;
       case 'delete':
-        return `Deleted thumbnail for ${doctorName}`;
+        return `🗑️ Deleted thumbnail for ${doctorName}`;
       case 'update':
-        return `Updated thumbnail for ${doctorName}`;
+        return `🔄 Updated thumbnail for ${doctorName}`;
       case 'upload':
-        return `Uploaded thumbnail for ${doctorName}`;
+        return `📤 Uploaded thumbnail for ${doctorName}`;
+      case 'download':
+        return `📥 Downloaded thumbnail for ${doctorName}`;
       case 'approve':
-        return `Approved thumbnail for ${doctorName}`;
+        return `✅ Approved thumbnail for ${doctorName}`;
       case 'reject':
-        return `Rejected thumbnail for ${doctorName}`;
+        return `❌ Rejected thumbnail for ${doctorName}`;
+      case 'preview':
+        return `👀 Previewed thumbnail for ${doctorName}`;
+      case 'share':
+        return `🔗 Shared thumbnail for ${doctorName}`;
+      case 'copy':
+        return `📋 Copied thumbnail for ${doctorName}`;
+      case 'move':
+        return `📁 Moved thumbnail for ${doctorName}`;
+      case 'rename':
+        return `🏷️ Renamed thumbnail for ${doctorName}`;
+      case 'duplicate':
+        return `📄 Duplicated thumbnail for ${doctorName}`;
+      case 'restore':
+        return `♻️ Restored thumbnail for ${doctorName}`;
+      case 'archive':
+        return `📦 Archived thumbnail for ${doctorName}`;
+      case 'publish':
+        return `📢 Published thumbnail for ${doctorName}`;
+      case 'unpublish':
+        return `🔇 Unpublished thumbnail for ${doctorName}`;
+      case 'comment':
+        return `💬 Commented on thumbnail for ${doctorName}`;
+      case 'tag':
+        return `🏷️ Tagged thumbnail for ${doctorName}`;
+      case 'categorize':
+        return `📂 Categorized thumbnail for ${doctorName}`;
+      case 'search':
+        return `🔍 Searched thumbnails for ${doctorName}`;
+      case 'filter':
+        return `🔽 Filtered thumbnails for ${doctorName}`;
+      case 'sort':
+        return `🔄 Sorted thumbnails for ${doctorName}`;
+      case 'bulk_action':
+        return `📦 Bulk action on thumbnails for ${doctorName}`;
+      case 'export':
+        return `📤 Exported thumbnails for ${doctorName}`;
+      case 'import':
+        return `📥 Imported thumbnails for ${doctorName}`;
+      case 'backup':
+        return `💾 Backed up thumbnails for ${doctorName}`;
+      case 'restore_backup':
+        return `♻️ Restored backup for ${doctorName}`;
       default:
-        return `Thumbnail ${action} for ${doctorName}`;
+        return `🖼️ ${action.charAt(0).toUpperCase() + action.slice(1)} thumbnail for ${doctorName}`;
+    }
+  };
+
+  // Helper function to format general user activity display text with clean, user-friendly descriptions
+  const getUserActivityDisplayText = (activity) => {
+    const action = activity.action;
+    const details = activity.details || {};
+    
+    switch (action) {
+      case 'login':
+        return `🔐 Logged in`;
+      case 'logout':
+        const sessionDuration = details.sessionDuration ? 
+          `${Math.round(details.sessionDuration / (1000 * 60))} minutes` : 'Unknown';
+        const totalActivities = details.totalActivities || 0;
+        return `🚪 Logged out (Session: ${sessionDuration}, Activities: ${totalActivities})`;
+      case 'page_navigation':
+        const fromPage = details.fromPage || 'Previous Page';
+        const toPage = details.toPage || 'Next Page';
+        return `🧭 Navigated to ${toPage}`;
+      case 'dashboard_access':
+        return `🏠 Accessed Dashboard`;
+      case 'dashboard_click':
+        const elementName = details.elementName || details.elementType || 'Dashboard Element';
+        return `👆 Clicked ${elementName}`;
+      case 'dashboard_card_view':
+        const cardType = details.cardType || 'Dashboard Card';
+        return `👁️ Viewed ${cardType}`;
+      case 'dashboard_card_click':
+        const cardName = details.cardName || details.cardType || 'Dashboard Card';
+        return `👆 Clicked ${cardName}`;
+      case 'button_click':
+        const buttonText = details.buttonText || details.buttonId || 'Button';
+        return `🔘 Clicked "${buttonText}"`;
+      case 'form_submit':
+        const formType = details.formType || 'Form';
+        return `📝 Submitted ${formType}`;
+      case 'form_edit':
+        const fieldName = details.fieldName || 'Field';
+        const formTypeEdit = details.formType || 'Form';
+        return `✏️ Edited ${fieldName} in ${formTypeEdit}`;
+      case 'modal_open':
+        const modalType = details.modalType || 'Modal';
+        return `📋 Opened ${modalType}`;
+      case 'modal_close':
+        const modalTypeClose = details.modalType || 'Modal';
+        return `❌ Closed ${modalTypeClose}`;
+      case 'search_performed':
+        const searchTerm = details.searchTerm || 'Unknown';
+        return `🔍 Searched for "${searchTerm}"`;
+      case 'filter_applied':
+        const filterType = details.filterType || 'Filter';
+        const filterValue = details.filterValue || 'Value';
+        return `🔽 Applied ${filterType}: ${filterValue}`;
+      case 'sort_applied':
+        const sortField = details.sortField || 'Field';
+        const sortDirection = details.sortDirection || 'Direction';
+        return `🔄 Sorted by ${sortField} (${sortDirection})`;
+      case 'topic_view':
+        const topicName = details.topicName || 'Topic';
+        const doctorNameTopic = details.doctorName;
+        if (!doctorNameTopic) {
+          return `📖 Viewed Topic: ${topicName} (Doctor info unavailable)`;
+        }
+        return `📖 Viewed Topic: ${topicName} for ${doctorNameTopic}`;
+      case 'topic_click':
+        const topicNameClick = details.topicName || 'Topic';
+        const doctorNameTopicClick = details.doctorName;
+        if (!doctorNameTopicClick) {
+          return `👆 Clicked Topic: ${topicNameClick} (Doctor info unavailable)`;
+        }
+        return `👆 Clicked Topic: ${topicNameClick} for ${doctorNameTopicClick}`;
+      case 'question_view':
+        const questionName = details.questionName || 'Question';
+        const doctorNameQuestion = details.doctorName;
+        if (!doctorNameQuestion) {
+          return `❓ Viewed Question: ${questionName} (Doctor info unavailable)`;
+        }
+        return `❓ Viewed Question: ${questionName} for ${doctorNameQuestion}`;
+      case 'question_answer':
+        const questionNameAnswer = details.questionName || 'Question';
+        const doctorNameAnswer = details.doctorName;
+        if (!doctorNameAnswer) {
+          return `✅ Answered Question: ${questionNameAnswer} (Doctor info unavailable)`;
+        }
+        return `✅ Answered Question: ${questionNameAnswer} for ${doctorNameAnswer}`;
+      case 'question_edit':
+        const questionNameEdit = details.questionName || 'Question';
+        const doctorNameEdit = details.doctorName;
+        if (!doctorNameEdit) {
+          return `✏️ Edited Question: ${questionNameEdit} (Doctor info unavailable)`;
+        }
+        return `✏️ Edited Question: ${questionNameEdit} for ${doctorNameEdit}`;
+      case 'question_submit':
+        const questionNameSubmit = details.questionName || 'Question';
+        const doctorNameSubmit = details.doctorName;
+        if (!doctorNameSubmit) {
+          return `📝 Submitted Question: ${questionNameSubmit} (Doctor info unavailable)`;
+        }
+        return `📝 Submitted Question: ${questionNameSubmit} for ${doctorNameSubmit}`;
+      case 'question_skip':
+        const questionNameSkip = details.questionName || 'Question';
+        const doctorNameSkip = details.doctorName;
+        if (!doctorNameSkip) {
+          return `⏭️ Skipped Question: ${questionNameSkip} (Doctor info unavailable)`;
+        }
+        return `⏭️ Skipped Question: ${questionNameSkip} for ${doctorNameSkip}`;
+      case 'data_refresh':
+        const dataType = details.dataType || 'Data';
+        return `🔄 Refreshed ${dataType}`;
+      case 'report_generate':
+        const reportType = details.reportType || 'Report';
+        return `📊 Generated ${reportType}`;
+      case 'report_view':
+        const reportTypeView = details.reportType || 'Report';
+        return `👁️ Viewed ${reportTypeView}`;
+      case 'report_download':
+        const reportTypeDownload = details.reportType || 'Report';
+        return `⬇️ Downloaded ${reportTypeDownload}`;
+      case 'analytics_view':
+        const analyticsType = details.analyticsType || 'Analytics';
+        return `📈 Viewed ${analyticsType}`;
+      case 'user_interaction':
+        const interactionType = details.interactionType || 'Interaction';
+        return `👤 ${interactionType}`;
+      case 'error_encountered':
+        const errorType = details.errorType || 'Error';
+        return `⚠️ Error: ${errorType}`;
+      case 'profile_update':
+        return `👤 Updated Profile`;
+      case 'password_change':
+        return `🔒 Changed Password`;
+      case 'settings_change':
+        return `⚙️ Changed Settings`;
+      case 'notification_view':
+        return `🔔 Viewed Notification`;
+      case 'notification_click':
+        return `👆 Clicked Notification`;
+      case 'help_access':
+        return `❓ Accessed Help`;
+      case 'documentation_view':
+        return `📚 Viewed Documentation`;
+      case 'api_call':
+        return `🔌 API Call`;
+      case 'file_upload':
+        return `📤 Uploaded File`;
+      case 'file_download':
+        return `📥 Downloaded File`;
+      case 'data_export':
+        return `📤 Exported Data`;
+      case 'data_import':
+        return `📥 Imported Data`;
+      case 'system_action':
+        return `⚙️ System Action`;
+      default:
+        return `🔧 ${action.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}`;
     }
   };
 
@@ -203,7 +404,7 @@ const UsersPage = () => {
     return `Navigated from ${fromPage} to ${toPage}`;
   };
 
-  // Helper function to format schedule activity display text
+  // Helper function to format schedule activity display text with clean, user-friendly descriptions
   const getScheduleActivityDisplayText = (activity) => {
     const action = activity.action;
     
@@ -221,9 +422,10 @@ const UsersPage = () => {
       // Check if there's a doctor ID that we can use
       const doctorId = activity.doctorId || activity.doctor?.id || activity.details?.doctorId;
       if (doctorId) {
-        doctorName = `Doctor ID: ${doctorId}`;
+        doctorName = `Dr. ${doctorId}`;
       } else {
-        doctorName = 'Unknown Doctor';
+        // Skip activities without valid doctor names
+        return `📅 ${action.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} (Doctor info unavailable)`;
       }
     }
     
@@ -232,17 +434,25 @@ const UsersPage = () => {
     
     switch (action) {
       case 'schedule_start':
-        return `Started workflow for ${doctorName}`;
+        return `🚀 Started workflow for ${doctorName}`;
       case 'schedule_continue':
-        return `Continued workflow for ${doctorName}`;
+        return `▶️ Continued workflow for ${doctorName}`;
       case 'schedule_complete':
-        return `Completed workflow for ${doctorName}`;
+        return `✅ Completed workflow for ${doctorName}`;
+      case 'schedule_pause':
+        return `⏸️ Paused workflow for ${doctorName}`;
+      case 'workflow_step_start':
+        return `🎯 Started Step ${stepNumber}: ${stepName} for ${doctorName}`;
       case 'workflow_step_complete':
-        return `Completed Step ${stepNumber}: ${stepName} for ${doctorName}`;
+        return `✅ Completed Step ${stepNumber}: ${stepName} for ${doctorName}`;
       case 'workflow_step_edit':
-        return `Edited Step ${stepNumber}: ${stepName} for ${doctorName}`;
+        return `✏️ Edited Step ${stepNumber}: ${stepName} for ${doctorName}`;
+      case 'workflow_step_pause':
+        return `⏸️ Paused Step ${stepNumber}: ${stepName} for ${doctorName}`;
+      case 'workflow_step_resume':
+        return `▶️ Resumed Step ${stepNumber}: ${stepName} for ${doctorName}`;
       default:
-        return `Schedule ${action} for ${doctorName}`;
+        return `📅 ${action.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} for ${doctorName}`;
     }
   };
 
@@ -579,37 +789,57 @@ const UsersPage = () => {
   };
 
   const processActivityDataForChart = (userActivities, thumbnailActivities, scheduleActivities, user) => {
-    // Process user activities (login, navigation, thumbnails, schedules)
+    // Process user activities with clean, user-friendly categorization
     const userActivityCategories = {
-      'Login': 0,
-      'Logout': 0,
-      'Page Navigation': 0,
-      'Thumbnail Activities': 0,
-      'Schedule Activities': 0,
-      'Other User Actions': 0
+      '🔐 Authentication': 0,
+      '🧭 Navigation': 0,
+      '🏠 Dashboard': 0,
+      '📝 Forms & Buttons': 0,
+      '🔍 Search & Filter': 0,
+      '📋 Modals': 0,
+      '🖼️ Thumbnails': 0,
+      '📅 Schedules': 0,
+      '📊 Reports': 0,
+      '📁 Files': 0,
+      '⚙️ System': 0,
+      '👤 Other': 0
     };
 
-    // Process user activities
+    // Process user activities with clean categorization
     userActivities.forEach(activity => {
-      if (activity.action === 'login') {
-        userActivityCategories['Login']++;
-      } else if (activity.action === 'logout') {
-        userActivityCategories['Logout']++;
-      } else if (activity.action === 'page_navigation') {
-        userActivityCategories['Page Navigation']++;
+      const action = activity.action;
+      
+      if (action === 'login' || action === 'logout') {
+        userActivityCategories['🔐 Authentication']++;
+      } else if (action === 'page_navigation') {
+        userActivityCategories['🧭 Navigation']++;
+      } else if (action.startsWith('dashboard_') || action === 'dashboard_access') {
+        userActivityCategories['🏠 Dashboard']++;
+      } else if (action.startsWith('form_') || action === 'button_click') {
+        userActivityCategories['📝 Forms & Buttons']++;
+      } else if (action === 'search_performed' || action === 'filter_applied' || action === 'sort_applied') {
+        userActivityCategories['🔍 Search & Filter']++;
+      } else if (action.startsWith('modal_')) {
+        userActivityCategories['📋 Modals']++;
+      } else if (action.startsWith('report_')) {
+        userActivityCategories['📊 Reports']++;
+      } else if (action === 'file_upload' || action === 'file_download' || action === 'data_export' || action === 'data_import') {
+        userActivityCategories['📁 Files']++;
+      } else if (action === 'system_action' || action === 'api_call' || action === 'error_encountered') {
+        userActivityCategories['⚙️ System']++;
       } else {
-        userActivityCategories['Other User Actions']++;
+        userActivityCategories['👤 Other']++;
       }
     });
 
     // Process thumbnail activities
     thumbnailActivities.forEach(activity => {
-      userActivityCategories['Thumbnail Activities']++;
+      userActivityCategories['🖼️ Thumbnails']++;
     });
 
     // Process schedule activities
     scheduleActivities.forEach(activity => {
-      userActivityCategories['Schedule Activities']++;
+      userActivityCategories['📅 Schedules']++;
     });
 
     // Convert to chart format and filter out zero values
@@ -1482,56 +1712,57 @@ const UsersPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-3 sm:p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-8">
+        <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-6 sm:mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">Employee Weekly Data</h1>
-              <p className="text-gray-600 mt-1">Monitor active employees' activities and assigned schedule completion data</p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Employee Weekly Data</h1>
+              <p className="text-sm sm:text-base text-gray-600 mt-1">Monitor active employees' activities and assigned schedule completion data</p>
             </div>
             
             <div className="flex flex-col sm:flex-row gap-3">
               <button 
                 onClick={refreshData}
-                className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl flex items-center gap-2 transition-all duration-200 shadow-sm hover:shadow-md"
+                className="px-4 sm:px-6 py-2 sm:py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg sm:rounded-xl flex items-center gap-2 transition-all duration-200 shadow-sm hover:shadow-md text-sm sm:text-base w-full sm:w-auto"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
-                Refresh Data
+                <span className="hidden sm:inline">Refresh Data</span>
+                <span className="sm:hidden">Refresh</span>
               </button>
             </div>
           </div>
         </div>
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all duration-200">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
+          <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 hover:shadow-md transition-all duration-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600 mb-1">Total Employees</p>
-                <p className="text-3xl font-bold text-blue-600">{users.length}</p>
+                <p className="text-xs sm:text-sm font-medium text-gray-600 mb-1">Total Employees</p>
+                <p className="text-2xl sm:text-3xl font-bold text-blue-600">{users.length}</p>
                 <p className="text-xs text-gray-500 mt-1">active employees</p>
               </div>
-              <div className="p-3 bg-blue-100 rounded-full">
-                <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-2 sm:p-3 bg-blue-100 rounded-full">
+                <svg className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
               </div>
             </div>
           </div>
           
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-all duration-200">
+          <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 hover:shadow-md transition-all duration-200">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600 mb-1">Currently Active</p>
-                <p className="text-3xl font-bold text-green-600">{users.length}</p>
+                <p className="text-xs sm:text-sm font-medium text-gray-600 mb-1">Currently Active</p>
+                <p className="text-2xl sm:text-3xl font-bold text-green-600">{users.length}</p>
                 <p className="text-xs text-gray-500 mt-1">Active employees</p>
               </div>
-              <div className="p-3 bg-green-100 rounded-full">
-                <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-2 sm:p-3 bg-green-100 rounded-full">
+                <svg className="w-6 h-6 sm:w-8 sm:h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
@@ -1540,28 +1771,98 @@ const UsersPage = () => {
         </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-8">
-                <div className="flex flex-col sm:flex-row gap-4">
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Search Active Employees
-            </label>
-            <input
-              type="text"
-              placeholder="Search active employees by name, email, or username..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-            />
+        <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-6 sm:mb-8">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Search Active Employees
+              </label>
+              <input
+                type="text"
+                placeholder="Search active employees by name, email, or username..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-base sm:text-sm"
+              />
+            </div>
           </div>
-          
         </div>
-      </div>
 
       {/* Users Table */}
        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="overflow-x-auto">
-           <table className="min-w-full">
+         {/* Mobile Card View */}
+         <div className="block sm:hidden">
+           <div className="divide-y divide-gray-50">
+             {filteredUsers.map((user) => (
+               <div key={user.id} className="p-4 hover:bg-gray-25 transition-all duration-200">
+                 <div className="flex items-start space-x-3 mb-4">
+                   <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-sm">
+                     <span className="text-white font-semibold text-sm">
+                       {user.name.charAt(0).toUpperCase()}
+                     </span>
+                   </div>
+                   <div className="flex-1 min-w-0">
+                     <div className="text-base font-semibold text-gray-900 truncate">
+                       {user.name}
+                     </div>
+                     <div className="text-sm text-gray-400 mt-1 truncate">
+                       {user.email}
+                     </div>
+                   </div>
+                 </div>
+                 
+                 <div className="mb-4">
+                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                     <div className="flex items-center justify-between">
+                       <div className="flex items-center">
+                         <svg className="w-4 h-4 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                         </svg>
+                         <span className="text-sm font-semibold text-blue-800">Activity</span>
+                       </div>
+                       <button
+                         onClick={() => viewUserActivity(user.id, user.username)}
+                         className="text-blue-600 hover:text-blue-800 text-xs"
+                       >
+                         View Details →
+                       </button>
+                     </div>
+                   </div>
+                 </div>
+                 
+                 <div className="flex flex-col space-y-2">
+                   <button 
+                     onClick={() => handleDownloadActivityChart(user)}
+                     className="inline-flex items-center justify-center px-3 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-md transition-all duration-200 hover:shadow-sm border border-blue-100"
+                     title="Download Activity Report"
+                   >
+                     <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                     </svg>
+                     Download Report
+                   </button>
+
+                   <button 
+                     onClick={() => handleDateRangeReport(user)}
+                     className="inline-flex items-center justify-center px-3 py-2 text-sm font-medium text-green-600 bg-green-50 hover:bg-green-100 rounded-md transition-all duration-200 hover:shadow-sm border border-green-100"
+                     title="Download Report by Date Range"
+                   >
+                     <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                     </svg>
+                     Date Range Report
+                   </button>
+                 </div>
+               </div>
+             ))}
+           </div>
+         </div>
+
+         {/* Desktop Table View */}
+         <div className="hidden sm:block">
+           <div className="overflow-x-auto">
+             <table className="min-w-full">
              <thead className="bg-gray-25 border-b border-gray-100">
               <tr>
                  <th className="px-8 py-6 text-left text-sm font-semibold text-gray-700">
@@ -1652,33 +1953,47 @@ const UsersPage = () => {
                ))}
              </tbody>
            </table>
+           </div>
          </div>
         
-                 {filteredUsers.length === 0 && (
-           <div className="text-center py-16">
-             <div className="text-gray-400 text-lg font-medium">
+         {filteredUsers.length === 0 && (
+           <div className="text-center py-8 sm:py-16">
+             <div className="text-gray-400 text-base sm:text-lg font-medium">
                No active employees found
              </div>
-             <div className="text-gray-400 text-sm mt-2">
+             <div className="text-gray-400 text-xs sm:text-sm mt-2">
                Try adjusting your search criteria or check if users are activated
              </div>
            </div>
          )}
-      </div>
+       </div>
 
       {/* User Activity Modal */}
       {showActivityModal && (
-        <div className="fixed inset-0 bg-black/50 bg-opacity-30 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-4xl max-h-[80vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold">
-                User Activity: {selectedUserForActivity?.username}
-              </h2>
+        <div className="fixed inset-0 bg-black/50 bg-opacity-30 flex items-center justify-center z-50 p-3 sm:p-4">
+          <div className="bg-white rounded-xl shadow-2xl border border-gray-100 p-4 sm:p-6 w-full max-w-5xl max-h-[85vh] overflow-hidden flex flex-col">
+            {/* Modal Header */}
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6 gap-3 sm:gap-0 border-b border-gray-100 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                  <span className="text-white font-semibold text-sm">
+                    {selectedUserForActivity?.username?.charAt(0).toUpperCase()}
+                  </span>
+                </div>
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                    Activity Timeline
+                  </h2>
+                  <p className="text-sm text-gray-600">
+                    {selectedUserForActivity?.username} • {selectedUserActivities.length} activities
+                  </p>
+                </div>
+              </div>
               <button
                 onClick={() => setShowActivityModal(false)}
-                className="text-gray-500 hover:text-gray-700"
+                className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full p-2 transition-colors self-end sm:self-auto"
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -1689,78 +2004,223 @@ const UsersPage = () => {
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="flex-1 overflow-y-auto">
                 {selectedUserActivities.length === 0 ? (
                   <div className="text-center py-16">
-                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
+                      <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                 </svg>
-             </div>
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">No Activity Found</h3>
-                    <p className="text-gray-500 mb-4">This user has not performed any activities yet.</p>
-                    <div className="text-sm text-gray-400">
-                      <p>Activities include:</p>
-                      <ul className="mt-2 space-y-1">
-                        <li>• Login and logout actions</li>
-                        <li>• Page navigation</li>
-                        <li>• Dashboard access</li>
-                        <li>• Other user interactions</li>
-                      </ul>
-               </div>
-                </div>
-              ) : (
-                  selectedUserActivities.map((activity, index) => (
-                    <div key={`${activity.action}_${activity.timestamp}_${index}`} className="border border-gray-200 rounded-lg p-4">
-                      {activity.action === 'No activity performed' ? (
-                    <div className="text-center py-8">
-                          <span className="text-xl font-bold text-gray-600">{activity.action}</span>
+                      </svg>
                     </div>
-                  ) : (
-                        <div className="flex justify-between items-start">
-                          <div className="flex-1">
-                            <span className="font-semibold text-blue-600">
-                              {activity.action.startsWith('thumbnail_') ? 
-                                getThumbnailActivityDisplayText(activity) : 
-                                (activity.action.startsWith('schedule_') || activity.action.startsWith('workflow_')) ?
-                                getScheduleActivityDisplayText(activity) :
-                                activity.action === 'page_navigation' ?
-                                getPageNavigationDisplayText(activity) :
-                                activity.action
-                              }
-                              </span>
-                            <p className="text-sm text-gray-600 mt-1">
-                              {new Date(activity.timestamp).toLocaleString()}
-                            </p>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-3">No Activity Found</h3>
+                    <p className="text-gray-500 mb-6 max-w-md mx-auto">This user hasn't performed any activities yet. Activities will appear here once they start using the system.</p>
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 max-w-md mx-auto">
+                      <h4 className="text-sm font-semibold text-blue-800 mb-2">Tracked Activities Include:</h4>
+                      <div className="grid grid-cols-2 gap-2 text-xs text-blue-700">
+                        <div>🔐 Login/Logout</div>
+                        <div>🧭 Page Navigation</div>
+                        <div>🏠 Dashboard Access</div>
+                        <div>👆 Button Clicks</div>
+                        <div>📝 Form Submissions</div>
+                        <div>🔍 Search Activities</div>
+                        <div>🖼️ Thumbnail Actions</div>
+                        <div>📅 Schedule Workflows</div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {selectedUserActivities.map((activity, index) => (
+                      <div key={`${activity.action}_${activity.timestamp}_${index}`} className="bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg p-4 transition-colors">
+                        {activity.action === 'No activity performed' ? (
+                          <div className="text-center py-6">
+                            <span className="text-lg font-semibold text-gray-600">{activity.action}</span>
+                          </div>
+                        ) : (
+                          <div className="flex items-start gap-3">
+                            <div className="flex-shrink-0 w-8 h-8 bg-white rounded-full flex items-center justify-center border border-gray-200">
+                              <span className="text-xs font-medium text-gray-600">{index + 1}</span>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-4">
+                                <div className="flex-1">
+                                  <p className="text-sm font-medium text-gray-900 leading-relaxed">
+                                    {activity.action.startsWith('thumbnail_') ? 
+                                      getThumbnailActivityDisplayText(activity) : 
+                                      (activity.action.startsWith('schedule_') || activity.action.startsWith('workflow_')) ?
+                                      getScheduleActivityDisplayText(activity) :
+                                      getUserActivityDisplayText(activity)
+                                    }
+                                  </p>
+                                  <p className="text-xs text-gray-500 mt-1">
+                                    {new Date(activity.timestamp).toLocaleString()}
+                                  </p>
                             
-                            {/* Only show additional details if they provide extra information not already in the main text */}
-                            {activity.action === 'page_navigation' && (activity.details?.fromPage || activity.details?.toPage) && (
-                              <div className="mt-2 text-sm text-gray-700">
-                                <strong>From:</strong> {activity.details?.fromPage || activity.details?.from || 'Unknown Page'}
-                                <div className="mt-1">
-                                  <strong>To:</strong> {activity.details?.toPage || activity.details?.to || 'Unknown Page'}
-                                    </div>
+                                  {/* Show additional details for specific activity types */}
+                                  {activity.action === 'page_navigation' && (activity.details?.fromPage || activity.details?.toPage) && (
+                                    <div className="mt-2 bg-blue-50 border border-blue-200 rounded-md p-2">
+                                      <div className="text-xs text-blue-800">
+                                        <span className="font-medium">From:</span> {activity.details?.fromPage || activity.details?.from || 'Previous Page'}
+                                        <span className="mx-2">→</span>
+                                        <span className="font-medium">To:</span> {activity.details?.toPage || activity.details?.to || 'Next Page'}
+                                      </div>
                                     </div>
                                   )}
-                            
-                            {/* Only show step details for schedule activities if step info exists */}
-                            {(activity.action.startsWith('schedule_') || activity.action.startsWith('workflow_')) && 
-                             activity.stepName && activity.stepNumber && (
-                              <div className="mt-2 text-sm text-gray-700">
-                                <strong>Step:</strong> {activity.stepNumber}: {activity.stepName}
+                                  
+                                  {/* Show step details for schedule activities */}
+                                  {(activity.action.startsWith('schedule_') || activity.action.startsWith('workflow_')) && 
+                                   activity.stepName && activity.stepNumber && (
+                                    <div className="mt-2 bg-green-50 border border-green-200 rounded-md p-2">
+                                      <div className="text-xs text-green-800">
+                                        <span className="font-medium">Step:</span> {activity.stepNumber}: {activity.stepName}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Show additional details for dashboard activities */}
+                                  {activity.action === 'dashboard_click' && activity.details?.elementType && (
+                                    <div className="mt-2 bg-purple-50 border border-purple-200 rounded-md p-2">
+                                      <div className="text-xs text-purple-800">
+                                        <span className="font-medium">Element:</span> {activity.details.elementType}
+                                        {activity.details.elementId && <span> (ID: {activity.details.elementId})</span>}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Show search details */}
+                                  {activity.action === 'search_performed' && activity.details?.searchTerm && (
+                                    <div className="mt-2 bg-yellow-50 border border-yellow-200 rounded-md p-2">
+                                      <div className="text-xs text-yellow-800">
+                                        <span className="font-medium">Search:</span> "{activity.details.searchTerm}"
+                                        {activity.details.searchType && <span> ({activity.details.searchType})</span>}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Show filter details */}
+                                  {activity.action === 'filter_applied' && activity.details?.filterType && (
+                                    <div className="mt-2 bg-indigo-50 border border-indigo-200 rounded-md p-2">
+                                      <div className="text-xs text-indigo-800">
+                                        <span className="font-medium">Filter:</span> {activity.details.filterType} = {activity.details.filterValue}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Show form details */}
+                                  {activity.action === 'form_submit' && activity.details?.formType && (
+                                    <div className="mt-2 bg-orange-50 border border-orange-200 rounded-md p-2">
+                                      <div className="text-xs text-orange-800">
+                                        <span className="font-medium">Form:</span> {activity.details.formType}
+                                        {activity.details.formId && <span> (ID: {activity.details.formId})</span>}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Show modal details */}
+                                  {activity.action === 'modal_open' && activity.details?.modalType && (
+                                    <div className="mt-2 bg-teal-50 border border-teal-200 rounded-md p-2">
+                                      <div className="text-xs text-teal-800">
+                                        <span className="font-medium">Modal:</span> {activity.details.modalType}
+                                        {activity.details.modalId && <span> (ID: {activity.details.modalId})</span>}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Show report details */}
+                                  {(activity.action === 'report_generate' || activity.action === 'report_view' || activity.action === 'report_download') && 
+                                   activity.details?.reportType && (
+                                    <div className="mt-2 bg-pink-50 border border-pink-200 rounded-md p-2">
+                                      <div className="text-xs text-pink-800">
+                                        <span className="font-medium">Report:</span> {activity.details.reportType}
+                                        {activity.details.reportId && <span> (ID: {activity.details.reportId})</span>}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Show error details */}
+                                  {activity.action === 'error_encountered' && activity.details?.errorType && (
+                                    <div className="mt-2 bg-red-50 border border-red-200 rounded-md p-2">
+                                      <div className="text-xs text-red-800">
+                                        <span className="font-medium">Error:</span> {activity.details.errorType}
+                                        {activity.details.errorMessage && <div className="mt-1 text-red-700">{activity.details.errorMessage}</div>}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Show topic details */}
+                                  {activity.action === 'topic_view' && activity.details?.doctorName && (
+                                    <div className="mt-2 bg-blue-50 border border-blue-200 rounded-md p-2">
+                                      <div className="text-xs text-blue-800">
+                                        <span className="font-medium">Topic:</span> {activity.details.topicName || 'Unknown'}
+                                        <span className="mx-2">•</span>
+                                        <span className="font-medium">Doctor:</span> {activity.details.doctorName}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Show question details */}
+                                  {(activity.action.startsWith('question_')) && activity.details?.doctorName && (
+                                    <div className="mt-2 bg-green-50 border border-green-200 rounded-md p-2">
+                                      <div className="text-xs text-green-800">
+                                        <span className="font-medium">Question:</span> {activity.details.questionName || 'Unknown'}
+                                        <span className="mx-2">•</span>
+                                        <span className="font-medium">Doctor:</span> {activity.details.doctorName}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Show logout session details */}
+                                  {activity.action === 'logout' && activity.details?.sessionDuration && (
+                                    <div className="mt-2 bg-gray-50 border border-gray-200 rounded-md p-2">
+                                      <div className="text-xs text-gray-800">
+                                        <div className="grid grid-cols-2 gap-2">
+                                          <div>
+                                            <span className="font-medium">Session Duration:</span> 
+                                            {Math.round(activity.details.sessionDuration / (1000 * 60))} minutes
+                                          </div>
+                                          <div>
+                                            <span className="font-medium">Total Activities:</span> {activity.details.totalActivities || 0}
+                                          </div>
+                                          {activity.details.pagesVisited?.length > 0 && (
+                                            <div className="col-span-2">
+                                              <span className="font-medium">Pages Visited:</span> {activity.details.pagesVisited.length}
+                                            </div>
+                                          )}
+                                          {activity.details.thumbnailsViewed?.length > 0 && (
+                                            <div className="col-span-2">
+                                              <span className="font-medium">Thumbnails Viewed:</span> {activity.details.thumbnailsViewed.length}
+                                            </div>
+                                          )}
+                                          {activity.details.workflowStepsCompleted?.length > 0 && (
+                                            <div className="col-span-2">
+                                              <span className="font-medium">Workflow Steps Completed:</span> {activity.details.workflowStepsCompleted.length}
+                                            </div>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* Show page information */}
+                                  {activity.details?.page && (
+                                    <div className="mt-2 text-xs text-gray-500">
+                                      <span className="font-medium">Page:</span> {activity.details.page}
+                                    </div>
+                                  )}
+                                </div>
                               </div>
-                            )}
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        )}
                       </div>
-                    ))
-                  )}
-                </div>
-              )}
-            </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
-        )}
+        </div>
+      )}
 
 
 
@@ -1982,7 +2442,7 @@ const UsersPage = () => {
                  <div className="flex justify-center">
                    {/* General Activity Chart */}
                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                     <h4 className="text-sm font-semibold text-gray-700 mb-3 text-center">👤 General Activities</h4>
+                     <h4 className="text-sm font-semibold text-gray-700 mb-3 text-center">📊 Activity Overview</h4>
                      {activityChartData.userChart.data.length > 0 ? (
                      <div className="flex items-center justify-center">
                        <div className="relative">
@@ -2032,28 +2492,28 @@ const UsersPage = () => {
                <div className="mb-6">
                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Activity Breakdown</h3>
                  
-                 {/* General Activities Breakdown */}
+                 {/* Activity Categories Breakdown */}
                  <div className="mb-6">
-                   <h4 className="text-md font-semibold text-blue-700 mb-3">👤 General Activities</h4>
+                   <h4 className="text-md font-semibold text-blue-700 mb-3">📊 Activity Categories</h4>
                    {activityChartData.userChart.data.length > 0 ? (
                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                      {activityChartData.userChart.data.map((item, index) => {
-                       const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+                       const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#84cc16', '#f97316', '#ec4899', '#6366f1', '#14b8a6', '#f59e0b'];
                        const color = colors[index % colors.length];
                        
                        return (
-                         <div key={item.category} className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                         <div key={item.category} className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-3 hover:shadow-md transition-shadow">
                            <div className="flex items-center justify-between">
                              <div className="flex items-center space-x-3">
                                <div 
-                                 className="w-3 h-3 rounded-full"
+                                 className="w-4 h-4 rounded-full shadow-sm"
                                  style={{ backgroundColor: color }}
                                ></div>
                                <span className="font-medium text-blue-800 text-sm">{item.category}</span>
                              </div>
                              <div className="text-right">
-                               <div className="text-md font-bold text-blue-900">{item.count}</div>
-                               <div className="text-xs text-blue-600">{item.percentage}%</div>
+                               <div className="text-lg font-bold text-blue-900">{item.count}</div>
+                               <div className="text-xs text-blue-600 font-medium">{item.percentage}%</div>
                              </div>
                            </div>
                          </div>
@@ -2062,12 +2522,12 @@ const UsersPage = () => {
                    </div>
                    ) : (
                      <div className="text-center py-8">
-                       <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                         <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       <div className="w-16 h-16 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                         <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                          </svg>
                        </div>
-                       <p className="text-gray-500 text-sm">No Activity</p>
+                       <p className="text-gray-500 text-sm font-medium">No Activity Data</p>
                      </div>
                    )}
                  </div>

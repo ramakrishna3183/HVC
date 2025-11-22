@@ -28,8 +28,7 @@ const thumbnailSchema = new mongoose.Schema({
   },
   topic: {
     type: String,
-    required: false,
-    index: true
+    required: false
   },
   language: {
     type: String,

@@ -1,5 +1,6 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { optimizedFetch, debounce, performanceMonitor } from "../../utils/performanceOptimizations";
 
 const DashboardPage = () => {
   const [doctorCount, setDoctorCount] = useState(0);
@@ -46,31 +47,27 @@ const DashboardPage = () => {
     }
   };
 
-  // Fetch doctor count from API
-  const fetchDoctorCount = async () => {
+  // Optimized fetch functions with caching
+  const fetchDoctorCount = useCallback(async () => {
     try {
-      const response = await fetch('/api/doctors');
-      if (response.ok) {
-        const data = await response.json();
-        // Count only active doctors
-        const activeDoctors = data.doctors?.filter(doctor => doctor.status === 'Active') || [];
-        const totalDoctors = data.doctors?.length || 0;
-        setDoctorCount(activeDoctors.length);
-        console.log('Dashboard: Active doctors count:', activeDoctors.length, 'Total doctors:', totalDoctors);
-        
-        // Store total count for display
-        setTotalDoctorCount(totalDoctors);
-      } else {
-        console.error('Failed to fetch doctor count:', response.status, response.statusText);
-        setDoctorCount(0);
-      }
+      performanceMonitor.start('fetchDoctorCount');
+      const data = await optimizedFetch('/api/doctors', {}, 'doctors-count');
+      // Count only active doctors
+      const activeDoctors = data.doctors?.filter(doctor => doctor.status === 'Active') || [];
+      const totalDoctors = data.doctors?.length || 0;
+      setDoctorCount(activeDoctors.length);
+      console.log('Dashboard: Active doctors count:', activeDoctors.length, 'Total doctors:', totalDoctors);
+      
+      // Store total count for display
+      setTotalDoctorCount(totalDoctors);
     } catch (error) {
       console.error('Error fetching doctor count:', error);
       setDoctorCount(0);
     } finally {
       setLoading(false);
+      performanceMonitor.end('fetchDoctorCount');
     }
-  };
+  }, []);
 
   // Fetch question count from API
   const fetchQuestionCount = async () => {
@@ -684,11 +681,11 @@ const DashboardPage = () => {
   ];
 
   return (
-    <div className="p-6 space-y-8">
+    <div className="p-3 sm:p-6 space-y-4 sm:space-y-8">
       {/* Search Bar */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
         <div className="flex items-center gap-2">
-          <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input
@@ -705,7 +702,7 @@ const DashboardPage = () => {
                 setSearchResults([]);
                 setShowSearchResults(false);
               }}
-              className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+              className="p-1 text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -824,11 +821,11 @@ const DashboardPage = () => {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-6">
         {stats.map((s) => (
           <div
             key={s.id}
-            className={`rounded-2xl border ${s.border} p-6 ${s.bgColor} shadow-lg hover:shadow-xl transition-all duration-300 min-h-[160px] relative group`}
+            className={`rounded-2xl border ${s.border} p-4 sm:p-6 ${s.bgColor} shadow-lg hover:shadow-xl transition-all duration-300 min-h-[140px] sm:min-h-[160px] relative group`}
           >
             {/* Content */}
             <div className="flex flex-col h-full">
@@ -844,7 +841,7 @@ const DashboardPage = () => {
               
               {/* Value */}
               <div className="flex-1 flex items-center justify-center">
-                <div className={`text-5xl font-bold ${s.textColor} ${(loading && s.id === 1) || (questionLoading && s.id === 2) || (thumbnailCount === 0 && s.id === 5) ? 'text-gray-400' : ''}`}>
+                <div className={`text-3xl sm:text-5xl font-bold ${s.textColor} ${(loading && s.id === 1) || (questionLoading && s.id === 2) || (thumbnailCount === 0 && s.id === 5) ? 'text-gray-400' : ''}`}>
                   {s.value}
                 </div>
               </div>
@@ -872,7 +869,7 @@ const DashboardPage = () => {
         </div>
         
         {/* Schedule Filter Options */}
-        <div className="flex items-center gap-3 bg-white rounded-xl shadow p-4">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 bg-white rounded-xl shadow p-3 sm:p-4">
           <span className="text-sm font-medium text-gray-600 mr-2">Filter by:</span>
           
           {/* All Schedules Filter */}
@@ -1020,7 +1017,7 @@ const DashboardPage = () => {
           )}
           
           {/* Filter Info */}
-          <div className="ml-auto text-xs text-gray-500">
+          <div className="w-full sm:w-auto sm:ml-auto text-xs text-gray-500 mt-2 sm:mt-0">
             {scheduleFilter === 'all' && `Showing all ${schedules.length} schedules`}
             {scheduleFilter === 'day' && `Showing today's schedules (${getFilteredSchedulesCount()})`}
             {scheduleFilter === 'week' && `Showing this week's schedules (${getFilteredSchedulesCount()})`}
@@ -1052,15 +1049,85 @@ const DashboardPage = () => {
         )}
         
         <div className="bg-white rounded-xl shadow overflow-hidden">
-          <table className="min-w-full">
-            <thead>
-              <tr className="bg-gray-50 text-left">
-                <th className="px-4 py-3 border-b">S.No</th>
-                <th className="px-4 py-3 border-b">Doctor Name</th>
-                <th className="px-4 py-3 border-b">Department</th>
-                <th className="px-4 py-3 border-b">Date</th>
-              </tr>
-            </thead>
+          {/* Mobile Card View */}
+          <div className="block sm:hidden">
+            {scheduleLoading ? (
+              <div className="p-8 text-center">
+                <div className="flex flex-col items-center gap-3">
+                  <svg className="animate-spin h-6 w-6 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  <span className="text-gray-600 text-sm">Loading schedules...</span>
+                </div>
+              </div>
+            ) : upcomingSchedules.length === 0 ? (
+              <div className="p-8 text-center">
+                <div className="flex flex-col items-center gap-3">
+                  <svg className="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                  </svg>
+                  <div className="text-center">
+                    <p className="text-gray-600 font-medium">
+                      {searchTerm && 'No schedules found matching your search'}
+                      {!searchTerm && scheduleFilter === 'all' && 'No schedules found'}
+                      {!searchTerm && scheduleFilter === 'day' && 'No schedules for today'}
+                      {!searchTerm && scheduleFilter === 'week' && 'No schedules for this week'}
+                      {!searchTerm && scheduleFilter === 'month' && 'No schedules for this month'}
+                      {!searchTerm && scheduleFilter === 'customWeek' && selectedWeek && `No schedules for week of ${formatWeekRange(selectedWeek)}`}
+                      {!searchTerm && scheduleFilter === 'customMonth' && selectedMonth && `No schedules for ${formatMonth(selectedMonth)}`}
+                    </p>
+                    <p className="text-gray-500 text-sm">
+                      {searchTerm && 'Try searching with different keywords or clear the search'}
+                      {!searchTerm && scheduleFilter === 'all' && 'Create your first schedule to get started!'}
+                      {!searchTerm && scheduleFilter === 'day' && 'Try selecting a different time period or create new schedules'}
+                      {!searchTerm && scheduleFilter === 'week' && 'Try selecting a different time period or create new schedules'}
+                      {!searchTerm && scheduleFilter === 'month' && 'Try selecting a different time period or create new schedules'}
+                      {!searchTerm && scheduleFilter === 'customWeek' && 'Try selecting a different week or create new schedules'}
+                      {!searchTerm && scheduleFilter === 'customMonth' && 'Try selecting a different month or create new schedules'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="divide-y divide-gray-200">
+                {upcomingSchedules.map((schedule, index) => (
+                  <div key={schedule._id || schedule.id || `schedule-${index}`} className="p-4">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                            #{index + 1}
+                          </span>
+                        </div>
+                        <h4 className="text-lg font-semibold text-gray-900 mb-2">{schedule.doctor}</h4>
+                        <div className="space-y-1 text-sm text-gray-600">
+                          <div>
+                            <span className="font-medium">Department:</span> {schedule.department}
+                          </div>
+                          <div>
+                            <span className="font-medium">Date:</span> {schedule.date}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden sm:block">
+            <table className="min-w-full">
+              <thead>
+                <tr className="bg-gray-50 text-left">
+                  <th className="px-4 py-3 border-b">S.No</th>
+                  <th className="px-4 py-3 border-b">Doctor Name</th>
+                  <th className="px-4 py-3 border-b">Department</th>
+                  <th className="px-4 py-3 border-b">Date</th>
+                </tr>
+              </thead>
             <tbody>
               {scheduleLoading ? (
                 <tr key="loading-row">
@@ -1116,6 +1183,7 @@ const DashboardPage = () => {
               )}
             </tbody>
           </table>
+          </div>
           <div className="p-4 flex justify-center items-center gap-4">
             <button 
               onClick={handleShowAllUpcoming}

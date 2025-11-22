@@ -56,12 +56,12 @@ const DatabaseStatus = () => {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
-      <div className={`px-4 py-2 rounded-lg shadow-lg border ${getStatusColor()}`}>
+    <div className="fixed bottom-3 sm:bottom-4 right-3 sm:right-4 z-50">
+      <div className={`px-3 sm:px-4 py-2 rounded-lg shadow-lg border ${getStatusColor()}`}>
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">{getStatusText()}</span>
+          <span className="text-xs sm:text-sm font-medium">{getStatusText()}</span>
           {status === 'checking' && (
-            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
+            <div className="animate-spin rounded-full h-3 w-3 sm:h-4 sm:w-4 border-b-2 border-current"></div>
           )}
         </div>
         {lastCheck && (

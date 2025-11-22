@@ -51,7 +51,7 @@ const AddLanguage = ({ onCreate }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       <div>
         <label htmlFor="languageName" className="block text-sm font-medium text-gray-700 mb-2">
           Language Name *
@@ -61,7 +61,7 @@ const AddLanguage = ({ onCreate }) => {
           id="languageName"
           value={languageName}
           onChange={(e) => setLanguageName(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
           placeholder="Enter language name"
           required
           disabled={isSubmitting}
@@ -78,11 +78,11 @@ const AddLanguage = ({ onCreate }) => {
         </div>
       )}
 
-      <div className="flex justify-end space-x-3 pt-4">
+      <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-3 pt-4">
         <button
           type="button"
           onClick={handleClose}
-          className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600"
+          className="w-full sm:w-auto px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 text-sm sm:text-base"
           disabled={isSubmitting}
         >
           Clear
@@ -90,7 +90,7 @@ const AddLanguage = ({ onCreate }) => {
         <button
           type="submit"
           disabled={!languageName.trim() || isSubmitting}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
+          className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-sm sm:text-base"
         >
           {isSubmitting ? 'Adding...' : 'Add Language'}
         </button>

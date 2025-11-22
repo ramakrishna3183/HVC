@@ -351,33 +351,34 @@ const AddDoctorModal = ({ open, onClose, onSave }) => {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-2xl bg-white rounded shadow-lg max-h-[90vh] flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b flex-shrink-0">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b flex-shrink-0">
           <div className="flex items-center gap-3">
-            <h2 className="text-xl font-semibold">Add New Doctor</h2>
+            <h2 className="text-lg sm:text-xl font-semibold">Add New Doctor</h2>
             {(loadingDepartments || loadingLanguages) && (
               <div className="flex items-center gap-2 text-sm text-blue-600">
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
-                <span>Loading data...</span>
+                <span className="hidden sm:inline">Loading data...</span>
               </div>
             )}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={refreshAll}
               disabled={loadingDepartments || loadingLanguages}
-              className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md disabled:bg-gray-50 disabled:text-gray-400"
+              className="px-2 sm:px-3 py-1 text-xs sm:text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md disabled:bg-gray-50 disabled:text-gray-400"
             >
-              {loadingDepartments || loadingLanguages ? 'Refreshing...' : 'Refresh All'}
+              <span className="hidden sm:inline">{loadingDepartments || loadingLanguages ? 'Refreshing...' : 'Refresh All'}</span>
+              <span className="sm:hidden">↻</span>
             </button>
-            <button onClick={handleClose} className="text-gray-600 hover:text-gray-900">✕</button>
+            <button onClick={handleClose} className="text-gray-600 hover:text-gray-900 text-xl">✕</button>
           </div>
         </div>
         
-        <div className="flex-1 overflow-y-auto p-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
             <div>
               <label htmlFor="doctorName" className="block text-sm font-medium text-gray-700 mb-2">
                 Doctor Name *
@@ -387,7 +388,7 @@ const AddDoctorModal = ({ open, onClose, onSave }) => {
                 id="doctorName"
                 value={formData.name}
                 onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
                 placeholder="Enter doctor's name"
                 required
               />
@@ -402,7 +403,7 @@ const AddDoctorModal = ({ open, onClose, onSave }) => {
                 id="gender"
                 value={formData.gender}
                 onChange={(e) => setFormData(prev => ({ ...prev, gender: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
                 required
               >
                 <option value="">Select gender</option>
@@ -430,7 +431,7 @@ const AddDoctorModal = ({ open, onClose, onSave }) => {
                 id="department"
                 value={formData.department}
                 onChange={(e) => setFormData(prev => ({ ...prev, department: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
                 required
                 disabled={loadingDepartments}
               >
@@ -473,7 +474,7 @@ const AddDoctorModal = ({ open, onClose, onSave }) => {
                   <p className="text-sm text-yellow-600">No active languages found. Please add languages first.</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {availableLanguages.map((language) => (
                     <label key={language} className="flex items-center space-x-2">
                       <input
@@ -608,19 +609,19 @@ const AddDoctorModal = ({ open, onClose, onSave }) => {
         </div>
 
         {/* Fixed Footer with Action Buttons */}
-        <div className="px-6 py-4 border-t bg-gray-50 flex-shrink-0">
-          <div className="flex justify-end space-x-3">
+        <div className="px-4 sm:px-6 py-4 border-t bg-gray-50 flex-shrink-0">
+          <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-3">
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400"
+              className="w-full sm:w-auto px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 text-sm sm:text-base"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!formData.name.trim() || !formData.department || formData.languages.length === 0 || !formData.gender || submitting || loadingDepartments || loadingLanguages}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center space-x-2"
+              className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 text-sm sm:text-base"
               onClick={handleSubmit}
             >
               {submitting ? (

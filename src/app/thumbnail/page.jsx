@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Navbar from '../navbar/navbar';
 import ProtectedRoute from '../components/ProtectedRoute';
 import NewThumbnailForm from './NewThumbnailForm';
-import { trackThumbnailCreate, trackThumbnailView, trackThumbnailEdit, trackThumbnailDelete, trackThumbnailUpdate } from '../utils/activityTracker';
+import { trackThumbnailCreate, trackThumbnailView, trackThumbnailEdit, trackThumbnailDelete, trackThumbnailUpdate, trackTopicView, trackTopicClick } from '../utils/activityTracker';
 import { getCurrentSessionInfo } from '../utils/activityTracker';
 
 const ThumbnailPage = () => {
@@ -361,6 +361,11 @@ const ThumbnailPage = () => {
         teluguFormData.append('username', username);
         teluguFormData.append('doctorName', doctorName);
         
+        // Get department name for display
+        const selectedDept = departments.find(dept => dept._id === dataToUse.department);
+        const departmentName = selectedDept?.name || 'Unknown Department';
+        teluguFormData.append('departmentName', departmentName);
+        
         const teluguResponse = await fetch('/api/thumbnails', {
           method: 'POST',
           body: teluguFormData
@@ -385,6 +390,11 @@ const ThumbnailPage = () => {
         englishFormData.append('username', username);
         englishFormData.append('doctorName', doctorName);
         
+        // Get department name for display
+        const selectedDept = departments.find(dept => dept._id === dataToUse.department);
+        const departmentName = selectedDept?.name || 'Unknown Department';
+        englishFormData.append('departmentName', departmentName);
+        
         const englishResponse = await fetch('/api/thumbnails', {
           method: 'POST',
           body: englishFormData
@@ -408,6 +418,11 @@ const ThumbnailPage = () => {
         hindiFormData.append('userId', userId);
         hindiFormData.append('username', username);
         hindiFormData.append('doctorName', doctorName);
+        
+        // Get department name for display
+        const selectedDept = departments.find(dept => dept._id === dataToUse.department);
+        const departmentName = selectedDept?.name || 'Unknown Department';
+        hindiFormData.append('departmentName', departmentName);
         
         const hindiResponse = await fetch('/api/thumbnails', {
           method: 'POST',
@@ -675,8 +690,26 @@ const ThumbnailPage = () => {
     setSuccessMessage('');
   };
 
-  // Handle topic view
-  const handleTopicView = (topic) => {
+  // Handle topic view with activity tracking
+  const handleTopicView = async (topic, doctorName) => {
+    try {
+      // Track topic view activity
+      const sessionInfo = getCurrentSessionInfo();
+      if (sessionInfo.currentUser && sessionInfo.currentUser.userId) {
+        await trackTopicView(
+          sessionInfo.currentUser.userId,
+          sessionInfo.currentUser.username,
+          `topic_${topic.replace(/\s+/g, '_').toLowerCase()}`, // Generate topic ID
+          topic,
+          doctorName,
+          'Thumbnail Page'
+        );
+        console.log(`✅ Tracked topic view: ${topic} for ${doctorName}`);
+      }
+    } catch (error) {
+      console.warn('⚠️ Failed to track topic view:', error);
+    }
+    
     setSelectedTopic(topic);
     setShowTopicModal(true);
   };
@@ -1243,19 +1276,19 @@ const ThumbnailPage = () => {
   return (
     <ProtectedRoute>
       <Navbar>
-        <div className="p-6">
+        <div className="p-3 sm:p-6">
           {/* Header Section */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-800 mb-2">Thumbnail Management</h1>
-            <p className="text-gray-600">Manage and organize your thumbnails efficiently</p>
+          <div className="mb-6 sm:mb-8">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">Thumbnail Management</h1>
+            <p className="text-sm sm:text-base text-gray-600">Manage and organize your thumbnails efficiently</p>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 sm:mb-6 gap-4 sm:gap-0">
             <div className="flex gap-4">
               <button 
                 onClick={openAddForm}
-                className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors"
+                className="px-4 sm:px-6 py-2 sm:py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium transition-colors text-sm sm:text-base w-full sm:w-auto"
               >
                 Add New Thumbnail
               </button>
@@ -1298,21 +1331,21 @@ const ThumbnailPage = () => {
           </div>
 
           {/* Search and Filters */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-            <div className="flex gap-4 items-center">
-              <div className="flex-1">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center">
+              <div className="flex-1 w-full">
                 <input
                   type="text"
                   placeholder="Search by doctor name, department, or language..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  className="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-base sm:text-sm"
                 />
               </div>
               <select 
                 value={selectedLanguage}
                 onChange={(e) => setSelectedLanguage(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+                className="px-3 sm:px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white text-sm w-full sm:w-auto"
               >
                 <option value="">All Languages</option>
                 <option value="telugu">Telugu</option>
@@ -1326,45 +1359,33 @@ const ThumbnailPage = () => {
                     setSelectedDepartment('');
                     setSelectedLanguage('');
                   }}
-                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors text-sm font-medium"
+                  className="px-3 sm:px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors text-sm font-medium w-full sm:w-auto"
                   title="Clear all filters"
                 >
                   Clear Filters
                 </button>
               )}
-              {/* <select 
-                value={selectedDepartment}
-                onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-              >
-                <option value="">All Departments</option>
-                {departments.map(dept => (
-                  <option key={dept._id} value={dept._id}>
-                    {dept.name}
-                  </option>
-                ))}
-              </select> */}
             </div>
           </div>
 
           {/* Thumbnail Count Display */}
-          <div className="flex justify-between items-center mb-4">
-            <div className="text-sm text-gray-600">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-2 sm:gap-0">
+            <div className="text-xs sm:text-sm text-gray-600">
               <span className="font-medium">Total Doctors:</span> {Object.values(groupedThumbnails).length}
               <span className="ml-2 text-gray-500">({thumbnails.length} total thumbnails)</span>
             </div>
             {(selectedDepartment || selectedLanguage) && (
-              <div className="text-sm text-gray-600">
+              <div className="text-xs sm:text-sm text-gray-600">
                 <span className="font-medium">Filtered:</span> {filteredGroupedThumbnails.length} of {Object.values(groupedThumbnails).length}
                 {selectedDepartment && (
                   <span className="ml-2 text-blue-600">• Dept: {departments.find(d => d._id === selectedDepartment)?.name}</span>
                 )}
                 {selectedLanguage && (
                   <span className="ml-2 text-green-600">• Lang: {selectedLanguage.charAt(0).toUpperCase() + selectedLanguage.slice(1)}</span>
-                        )}
-                      </div>
-                        )}
-                      </div>
+                )}
+              </div>
+            )}
+          </div>
 
           {/* New Thumbnail Form Component */}
           <NewThumbnailForm
@@ -1378,14 +1399,14 @@ const ThumbnailPage = () => {
           {/* Thumbnail Details Modal */}
           {viewingThumbnail && (
             <div className="fixed inset-0  bg-black/50 bg-opacity-50% flex items-center justify-center z-50">
-              <div className="bg-white rounded-xl p-6 w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto">
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-xl font-bold">Thumbnail Details</h2>
+              <div className="bg-white rounded-xl p-4 sm:p-6 w-full max-w-4xl mx-4 max-h-[90vh] overflow-y-auto">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-3 sm:gap-0">
+                  <h2 className="text-lg sm:text-xl font-bold">Thumbnail Details</h2>
                   <button 
                     onClick={() => setViewingThumbnail(null)}
-                    className="text-gray-500 hover:text-gray-700"
+                    className="text-gray-500 hover:text-gray-700 text-lg sm:text-xl self-end sm:self-auto"
                   >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
                   </button>
@@ -1935,22 +1956,22 @@ const ThumbnailPage = () => {
             {loading ? (
               <div className="p-8 text-center">
                 <div className="flex flex-col items-center gap-3">
-                  <svg className="animate-spin h-8 w-8 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <svg className="animate-spin h-6 w-6 sm:h-8 sm:w-8 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  <span className="text-gray-600 font-medium">Loading thumbnails...</span>
+                  <span className="text-gray-600 font-medium text-sm sm:text-base">Loading thumbnails...</span>
                 </div>
               </div>
             ) : error ? (
               <div className="p-8 text-center">
                 <div className="flex flex-col items-center gap-3">
-                  <svg className="h-12 w-12 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="h-10 w-10 sm:h-12 sm:w-12 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <div className="text-center">
-                    <p className="text-red-600 font-medium mb-2">Failed to load thumbnails</p>
-                    <p className="text-gray-600 text-sm mb-3">{error}</p>
+                    <p className="text-red-600 font-medium mb-2 text-sm sm:text-base">Failed to load thumbnails</p>
+                    <p className="text-gray-600 text-xs sm:text-sm mb-3">{error}</p>
                     <button 
                       onClick={fetchThumbnails}
                       className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm"
@@ -1963,18 +1984,108 @@ const ThumbnailPage = () => {
             ) : filteredGroupedThumbnails.length === 0 ? (
               <div className="p-8 text-center">
                 <div className="flex flex-col items-center gap-3">
-                  <svg className="h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="h-10 w-10 sm:h-12 sm:w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
                   <div className="text-center">
-                    <p className="text-gray-600 font-medium">No thumbnails found</p>
-                    <p className="text-gray-500 text-sm">Create your first thumbnail to get started!</p>
+                    <p className="text-gray-600 font-medium text-sm sm:text-base">No thumbnails found</p>
+                    <p className="text-gray-500 text-xs sm:text-sm">Create your first thumbnail to get started!</p>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="min-w-full">
+              <>
+                {/* Mobile Card View */}
+                <div className="block sm:hidden">
+                  <div className="divide-y divide-gray-200">
+                    {filteredGroupedThumbnails.map((group, index) => (
+                      <div key={`${group.doctorId}-${group.topic || 'no-topic'}-${index}`} className="p-4 hover:bg-gray-50 transition-colors duration-150">
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                                #{index + 1}
+                              </span>
+                            </div>
+                            <h4 className="text-lg font-semibold text-gray-900 mb-2">{group.doctorName}</h4>
+                            <div className="space-y-1 text-sm text-gray-600">
+                              <div>
+                                <span className="font-medium">Department:</span> {group.department}
+                              </div>
+                              {group.topic && (
+                                <div>
+                                  <span className="font-medium">Topic:</span> {group.topic}
+                                </div>
+                              )}
+                              <div>
+                                <span className="font-medium">Languages:</span> {(() => {
+                                  const orderedLanguages = ['telugu', 'english', 'hindi'];
+                                  const availableLanguages = orderedLanguages.filter(lang => getFilteredLanguages(group)[lang]);
+                                  return availableLanguages.map(lang => 
+                                    lang.charAt(0).toUpperCase() + lang.slice(1)
+                                  ).join(', ');
+                                })()}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {/* Thumbnail Images */}
+                        <div className="mb-3">
+                          <div className="flex gap-2 flex-wrap">
+                            {(() => {
+                              const orderedLanguages = ['telugu', 'english', 'hindi'];
+                              const availableLanguages = orderedLanguages.filter(lang => getFilteredLanguages(group)[lang]);
+                              
+                              return availableLanguages.map(lang => {
+                                const thumbnail = getFilteredLanguages(group)[lang];
+                                return (
+                                  <div key={lang} className="flex flex-col items-center">
+                                    <img 
+                                      src={thumbnail.thumbnailUrl || '/placeholder-thumbnail.png'} 
+                                      alt={`${lang} thumbnail`}
+                                      className="h-16 w-16 object-cover rounded-lg border-2 border-gray-200"
+                                      title={`${lang.charAt(0).toUpperCase() + lang.slice(1)} Thumbnail`}
+                                    />
+                                    <span className="text-xs text-gray-500 mt-1 capitalize">
+                                      {lang}
+                                    </span>
+                                  </div>
+                                );
+                              });
+                            })()}
+                          </div>
+                        </div>
+                        
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            onClick={() => setViewingThumbnail(group)}
+                            className="px-3 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded text-xs transition-colors"
+                          >
+                            View
+                          </button>
+                          <button
+                            onClick={() => handleEditThumbnail(group)}
+                            className="px-3 py-1 bg-yellow-500 hover:bg-yellow-600 text-white rounded text-xs transition-colors"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => handleDeleteThumbnail(group.doctorId)}
+                            className="px-3 py-1 bg-red-500 hover:bg-red-600 text-white rounded text-xs transition-colors"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden sm:block">
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full">
                   <thead className="bg-gray-50">
                     <tr>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -2042,7 +2153,7 @@ const ThumbnailPage = () => {
                           <div className="flex items-center gap-2">
                             {group.topic ? (
                               <button
-                                onClick={() => handleTopicView(group.topic)}
+                                onClick={() => handleTopicView(group.topic, group.doctorName)}
                                 className="text-indigo-600 hover:text-indigo-900 px-2 py-1 rounded hover:bg-indigo-50 text-xs font-medium"
                                 title="View Topic Details"
                               >
@@ -2180,7 +2291,9 @@ const ThumbnailPage = () => {
                     ))}
                   </tbody>
                 </table>
-              </div>
+                  </div>
+                </div>
+              </>
             )}
           </div>
         </div>

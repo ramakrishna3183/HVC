@@ -116,7 +116,7 @@ const AddQuestion = ({ onSubmit, onClose }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
       {/* Header with refresh button */}
       <div className="flex items-center justify-between pb-4 border-b border-gray-200">
         <h3 className="text-lg font-medium text-gray-900">Add New Question</h3>
@@ -149,7 +149,7 @@ const AddQuestion = ({ onSubmit, onClose }) => {
           id="questionText"
           value={formData.text}
           onChange={(e) => setFormData(prev => ({ ...prev, text: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
           placeholder="Enter your question here..."
           rows="4"
           required
@@ -175,7 +175,7 @@ const AddQuestion = ({ onSubmit, onClose }) => {
           id="department"
           value={formData.department}
           onChange={(e) => setFormData(prev => ({ ...prev, department: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
           required
           disabled={isSubmitting || loadingDepartments}
         >
@@ -196,11 +196,11 @@ const AddQuestion = ({ onSubmit, onClose }) => {
 
 
 
-      <div className="flex justify-end space-x-3 pt-4">
+      <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-3 pt-4">
         <button
           type="button"
           onClick={handleClose}
-          className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400"
+          className="w-full sm:w-auto px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 text-sm sm:text-base"
           disabled={isSubmitting}
         >
           Cancel
@@ -208,7 +208,7 @@ const AddQuestion = ({ onSubmit, onClose }) => {
         <button
           type="submit"
           disabled={!formData.text.trim() || !formData.department || isSubmitting || loadingDepartments}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center space-x-2"
+          className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center space-x-2 text-sm sm:text-base"
         >
           {isSubmitting ? (
             <>

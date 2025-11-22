@@ -101,23 +101,13 @@ const ChevronDownIcon = () => (
     <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
   </svg>
 );
-const SunIcon = () => (
-  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-  </svg>
-);
-
-const MoonIcon = () => (
-  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-  </svg>
-);
 
 const Navbar = ({ children }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const [isDark, setIsDark] = useState(false);
   const [configureOpen, setConfigureOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const { data: session } = useSession();
   const [activeContent, setActiveContent] = useState(null);
   const [user, setUser] = useState(null);
@@ -127,6 +117,13 @@ const Navbar = ({ children }) => {
       setUser(session.user);
     }
   }, [session]);
+
+  // Keep configure dropdown open when a sub-item is active
+  useEffect(() => {
+    if (['languages', 'departments', 'questionbank'].includes(activeContent)) {
+      setConfigureOpen(true);
+    }
+  }, [activeContent]);
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: DashboardIcon },
@@ -139,35 +136,6 @@ const Navbar = ({ children }) => {
     { id: 'employee-data', label: 'Employee Weekly Report', icon: EmployeeDataIcon },
   ];
 
-  useEffect(() => {
-    try {
-      const stored = typeof window !== 'undefined' ? localStorage.getItem('theme') : null;
-      const prefersDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const initialDark = stored ? stored === 'dark' : prefersDark;
-      setIsDark(initialDark);
-      if (initialDark) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    } catch {}
-  }, []);
-
-  const toggleTheme = () => {
-    setIsDark((prev) => {
-      const next = !prev;
-      try {
-        if (next) {
-          document.documentElement.classList.add('dark');
-          localStorage.setItem('theme', 'dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-          localStorage.setItem('theme', 'light');
-        }
-      } catch {}
-      return next;
-    });
-  };
 
   const routeToId = (path) => {
     if (!path) return 'dashboard';
@@ -184,21 +152,141 @@ const Navbar = ({ children }) => {
 
   // Update active item based on activeContent state
   const getActiveItem = () => {
-    if (activeContent) return activeContent;
+    if (activeContent) {
+      // If activeContent is a configure sub-item, return 'configure' as active
+      if (['languages', 'departments', 'questionbank'].includes(activeContent)) {
+        return 'configure';
+      }
+      return activeContent;
+    }
     return routeToId(pathname);
   };
 
   const activeItem = getActiveItem();
 
-  const activeClasses = isDark
-    ? 'bg-blue-900/40 text-blue-300 border-l-4 border-blue-400 active'
-    : 'bg-blue-100 text-blue-800 border-l-4 border-blue-500 active';
-  const inactiveClasses = 'text-white hover:bg-gray-700';
+  const activeClasses = 'bg-blue-100 text-blue-900 border-l-4 border-blue-600 active shadow-md';
+  const inactiveClasses = 'text-gray-700 hover:bg-gray-100 hover:text-gray-900';
+
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
+
+  const toggleUserDropdown = () => {
+    setIsUserDropdownOpen(!isUserDropdownOpen);
+  };
+
+  const clearCache = async () => {
+    try {
+      // Clear localStorage
+      if (typeof window !== 'undefined') {
+        localStorage.clear();
+        sessionStorage.clear();
+      }
+      
+      // Clear Next.js cache by reloading the page
+      window.location.reload();
+      
+      // Show success message
+      alert('Cache cleared successfully!');
+    } catch (error) {
+      console.error('Error clearing cache:', error);
+      alert('Error clearing cache. Please try again.');
+    }
+  };
+
+  const checkVersionUpdates = async () => {
+    try {
+      // Check for updates by fetching package.json or version info
+      const response = await fetch('/api/version');
+      if (response.ok) {
+        const versionInfo = await response.json();
+        alert(`Current Version: ${versionInfo.version}\nLast Updated: ${versionInfo.lastUpdated}`);
+      } else {
+        // Fallback version info
+        alert('Current Version: 1.0.0\nLast Updated: ' + new Date().toLocaleDateString());
+      }
+    } catch (error) {
+      console.error('Error checking version:', error);
+      // Fallback version info
+      alert('Current Version: 1.0.0\nLast Updated: ' + new Date().toLocaleDateString());
+    }
+  };
+
+  // Close mobile menu and user dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (isMobileMenuOpen && !event.target.closest('.sidebar') && !event.target.closest('.hamburger')) {
+        setIsMobileMenuOpen(false);
+      }
+      if (isUserDropdownOpen && !event.target.closest('.user-dropdown')) {
+        setIsUserDropdownOpen(false);
+      }
+    };
+
+    if (isMobileMenuOpen) {
+      document.addEventListener('click', handleClickOutside);
+      // Prevent body scroll when menu is open
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+      document.body.style.overflow = 'unset';
+    };
+  }, [isMobileMenuOpen]);
+
+  const handleNavClick = (item) => {
+    // Close mobile menu when navigating
+    setIsMobileMenuOpen(false);
+    
+    if (item.hasDropdown) {
+      if (item.id === 'configure') {
+        // Don't toggle dropdown when clicking configure button - only chevron does that
+        return;
+      }
+    } else if (item.id === 'dashboard') {
+      setActiveContent(null);
+    } else if (item.id === 'roles-permission') {
+      setActiveContent('roles-permission');
+    } else if (item.id === 'doctors') {
+      setActiveContent('doctors');
+    } else if (item.id === 'schedule') {
+      setActiveContent('schedule');
+    } else if (item.id === 'trends') {
+      setActiveContent('trends');
+    } else if (item.id === 'report') {
+      setActiveContent('report');
+    } else if (item.id === 'employee-data') {
+      setActiveContent('employee-data');
+    }
+  };
 
   return (
-    <div className={`flex h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-100'} navbar-container`}>
+    <div className="flex h-screen bg-gray-100 light navbar-container">
+      {/* Mobile Header */}
+      <div className="mobile-header">
+        <div className="flex items-center space-x-3">
+          <Image
+            src="/logo.png"
+            alt="HVC Logo"
+            width={32}
+            height={32}
+            className="w-8 h-8 object-contain"
+            priority
+          />
+          <h1>HVC Portal</h1>
+        </div>
+        <div className="hamburger" onClick={toggleMobileMenu}>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+
       {/* Sidebar */}
-      <div className="w-64 bg-gray-800 text-white sidebar">
+      <div className={`w-64 bg-gray-800 text-white sidebar ${isMobileMenuOpen ? 'open' : ''}`}>
         {/* Header */}
         <div className="p-6 border-b border-gray-700">
           <div className="flex items-center space-x-3">
@@ -210,75 +298,88 @@ const Navbar = ({ children }) => {
               className="w-10 h-10 object-contain"
               priority
             />
-            <h1 className="text-xl font-bold"> HVC Portal</h1>
+            <h1 className="text-xl font-bold text-white"> HVC Portal</h1>
           </div>
         </div>
 
-        {/* Navigation Items */}
-        <nav className="mt-6">
-          {navItems.map((item) => (
-            <div key={item.id}>
-              <button
-                                 onClick={() => {
-                   if (item.hasDropdown) {
-                     if (item.id === 'configure') setConfigureOpen(!configureOpen);
-                   } else if (item.id === 'dashboard') {
-                     setActiveContent(null);
-                   } else if (item.id === 'roles-permission') {
-                     setActiveContent('roles-permission');
-                   } else if (item.id === 'doctors') {
-                     setActiveContent('doctors');
-                   } else if (item.id === 'schedule') {
-                     setActiveContent('schedule');
-                   } else if (item.id === 'trends') {
-                     setActiveContent('trends');
-                   } else if (item.id === 'report') {
-                     setActiveContent('report');
-                   } else if (item.id === 'employee-data') {
-                     setActiveContent('employee-data');
-                   }
-                 }}
-                className={`w-full flex items-center justify-between px-6 py-3 text-left nav-item ${
-                  activeItem === item.id ? activeClasses : inactiveClasses
-                }`}
-              >
-                <div className="flex items-center">
-                  <item.icon />
-                  <span className="ml-3">{item.label}</span>
-                </div>
-                {item.hasDropdown && (
-                  <ChevronDownIcon />
+        {/* Navigation Items Container */}
+        <div className="flex-1 flex flex-col">
+          {/* Navigation Items */}
+          <nav className="mt-6 flex-1">
+            {navItems.map((item) => (
+              <div key={item.id}>
+                <button
+                  onClick={() => handleNavClick(item)}
+                  className={`w-full flex items-center justify-between px-6 py-3 text-left nav-item transition-all duration-200 ${
+                    activeItem === item.id ? activeClasses : inactiveClasses
+                  }`}
+                  data-dropdown-open={item.hasDropdown && item.id === 'configure' ? configureOpen : false}
+                >
+                  <div className="flex items-center">
+                    <item.icon />
+                    <span className={`ml-3 font-medium ${activeItem === item.id ? 'text-blue-200' : 'text-gray-200'}`}>{item.label}</span>
+                  </div>
+                  {item.hasDropdown && (
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setConfigureOpen(!configureOpen);
+                      }}
+                      className="chevron-button"
+                    >
+                      <ChevronDownIcon className="chevron-icon transition-transform duration-200" />
+                    </div>
+                  )}
+                </button>
+                
+                {/* Dropdown items for Configure */}
+                {item.id === 'configure' && (
+                  <div className={`bg-gray-900 border-t border-gray-700 dropdown-content ${configureOpen ? 'open' : ''}`}>
+                    <button 
+                      onClick={() => { 
+                        setActiveContent('languages'); 
+                        setIsMobileMenuOpen(false);
+                        // Keep dropdown open when navigating to a page
+                      }} 
+                      className={`dropdown-item transition-colors duration-200 ${activeContent === 'languages' ? 'bg-blue-900 text-blue-200' : 'text-gray-300 hover:bg-gray-700 hover:text-white'}`}
+                    >
+                      <span className="dropdown-item-text font-medium">Languages</span>
+                    </button>
+                    <button 
+                      onClick={() => { 
+                        setActiveContent('departments'); 
+                        setIsMobileMenuOpen(false);
+                        // Keep dropdown open when navigating to a page
+                      }} 
+                      className={`dropdown-item transition-colors duration-200 ${activeContent === 'departments' ? 'bg-blue-900 text-blue-200' : 'text-gray-300 hover:bg-gray-700 hover:text-white'}`}
+                    >
+                      <span className="dropdown-item-text font-medium">Departments</span>
+                    </button>
+                    <button 
+                      onClick={() => { 
+                        setActiveContent('questionbank'); 
+                        setIsMobileMenuOpen(false);
+                        // Keep dropdown open when navigating to a page
+                      }} 
+                      className={`dropdown-item transition-colors duration-200 ${activeContent === 'questionbank' ? 'bg-blue-900 text-blue-200' : 'text-gray-300 hover:bg-gray-700 hover:text-white'}`}
+                    >
+                      <span className="dropdown-item-text font-medium">Question Bank</span>
+                    </button>
+                  </div>
                 )}
-              </button>
-              
-              {/* Dropdown items for Configure */}
-              {item.id === 'configure' && configureOpen && (
-                <div className="bg-gray-900 border-t border-gray-700 dropdown-content">
-                  <button onClick={() => { setActiveContent('languages'); }} className="block w-full text-left px-6 py-2 text-sm text-gray-200 hover:bg-gray-800 hover:text-white">
-                    Languages
-                  </button>
-                  <button onClick={() => { setActiveContent('departments'); }} className="block w-full text-left px-6 py-2 text-sm text-gray-200 hover:bg-gray-800 hover:text-white">
-                    Departments
-                  </button>
-                  <button onClick={() => { setActiveContent('questionbank'); }} className="block w-full text-left px-6 py-2 text-sm text-gray-200 hover:bg-gray-800 hover:text-white">
-                    Question Bank
-                  </button>
-                </div>
-              )}
-              
-              
-            </div>
-          ))}
-        </nav>
+              </div>
+            ))}
+          </nav>
 
-
-        {/* Logout Button */}
-        <div className="absolute bottom-6 left-6">
-          <LogoutButton className="w-full">
-            <div className="logout">
-              Logout
-            </div>
-          </LogoutButton>
+          {/* Logout Button - Fixed at bottom with proper spacing */}
+          <div className="p-3 border-t border-gray-700 bg-gray-800">
+            <LogoutButton className="logout-btn">
+              <svg className="logout-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              <span className="logout-text">Logout</span>
+            </LogoutButton>
+          </div>
         </div>
       </div>
 
@@ -287,24 +388,65 @@ const Navbar = ({ children }) => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col main-content">
         {/* Top Navigation Bar */}
-        <div className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} shadow-sm border-b px-6 py-4`}>
+        <div className="bg-white border-gray-200 shadow-lg border-b px-6 py-4">
           <div className="flex items-center justify-between">
             {/* Left Section */}
-            <div>
-              <h2 className={`text-2xl font-bold ${isDark ? 'text-gray-100' : 'text-gray-800'}`}>Welcome To HVC Portal</h2>
+            <div className="flex items-center space-x-4">
+              <h2 className="text-2xl font-bold text-gray-800">Welcome To HVC Portal</h2>
             </div>
 
             {/* Right Section */}
             <div className="flex items-center space-x-4">
-              {/* User Info */}
-              <div className="flex items-center space-x-3 ml-4">
-                <span className={`${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
+              {/* User Info - Desktop: Right side, Mobile: Left side */}
+              <div className="flex items-center space-x-3 order-1 md:order-none relative">
+                <span className="font-medium text-gray-700">
                   Admin
                 </span>
-                <div className={`w-10 h-10 ${isDark ? 'bg-blue-600' : 'bg-blue-500'} rounded-full flex items-center justify-center avatar`}>
-                  <span className="text-white font-bold">
-                    A
-                  </span>
+                <div className="user-dropdown relative">
+                  <button
+                    onClick={toggleUserDropdown}
+                    className="w-10 h-10 bg-blue-600 hover:bg-blue-700 rounded-full flex items-center justify-center avatar transition-colors duration-200 cursor-pointer shadow-lg"
+                  >
+                    <span className="text-white font-bold">
+                      A
+                    </span>
+                  </button>
+                  
+                  {/* User Dropdown Menu */}
+                  {isUserDropdownOpen && (
+                    <div className="absolute right-0 mt-2 w-48 bg-white border-gray-200 rounded-md shadow-xl border z-50">
+                      <div className="py-1">
+                        <button
+                          onClick={() => {
+                            clearCache();
+                            setIsUserDropdownOpen(false);
+                          }}
+                          className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-200"
+                        >
+                          <div className="flex items-center">
+                            <svg className="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            Clear Cache
+                          </div>
+                        </button>
+                        <button
+                          onClick={() => {
+                            checkVersionUpdates();
+                            setIsUserDropdownOpen(false);
+                          }}
+                          className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-200"
+                        >
+                          <div className="flex items-center">
+                            <svg className="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            Version Updates
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -312,36 +454,70 @@ const Navbar = ({ children }) => {
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 p-6">
+        <div className="flex-1 p-6 bg-gray-50">
           {activeContent === 'languages' ? (
-            <LanguagesPage />
-          ) : activeContent === 'departments' ? (
-            <DepartmentsPage />
-          ) : activeContent === 'questionbank' ? (
-            <QuestionBankPage />
-          ) : activeContent === 'doctors' ? (
-            <DoctorsPage />
-          ) : activeContent === 'roles-permission' ? (
-            <RolesPermissionPage />
-          ) : activeContent === 'schedule' ? (
-            <SchedulePage />
-          ) : activeContent === 'trends' ? (
-            <TrendsPage />
-          ) : activeContent === 'report' ? (
-            <ReportsPage />
-          ) : activeContent === 'employee-data' ? (
-            <UsersPage />
-          ) : children ? (
-            children
-          ) : (
-            <div className={`${isDark ? 'bg-gray-800 text-gray-100' : 'bg-white text-gray-800'} rounded-lg shadow p-6`}>
-              <h3 className="text-lg font-semibold mb-4">Dashboard Content</h3>
-              <p className={`${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
-                This is the main content area.
-              </p>
+            <div className="bg-white text-gray-900 rounded-lg shadow-lg p-6 min-h-[600px]">
+              <LanguagesPage />
             </div>
-
-
+          ) : activeContent === 'departments' ? (
+            <div className="bg-white text-gray-900 rounded-lg shadow-lg p-6 min-h-[600px]">
+              <DepartmentsPage />
+            </div>
+          ) : activeContent === 'questionbank' ? (
+            <div className="bg-white text-gray-900 rounded-lg shadow-lg p-6 min-h-[600px]">
+              <QuestionBankPage />
+            </div>
+          ) : activeContent === 'doctors' ? (
+            <div className="bg-white text-gray-900 rounded-lg shadow-lg p-6 min-h-[600px]">
+              <DoctorsPage />
+            </div>
+          ) : activeContent === 'roles-permission' ? (
+            <div className="bg-white text-gray-900 rounded-lg shadow-lg p-6 min-h-[600px]">
+              <RolesPermissionPage />
+            </div>
+          ) : activeContent === 'schedule' ? (
+            <div className="bg-white text-gray-900 rounded-lg shadow-lg p-6 min-h-[600px]">
+              <SchedulePage />
+            </div>
+          ) : activeContent === 'trends' ? (
+            <div className="bg-white text-gray-900 rounded-lg shadow-lg p-6 min-h-[600px]">
+              <TrendsPage />
+            </div>
+          ) : activeContent === 'report' ? (
+            <div className="bg-white text-gray-900 rounded-lg shadow-lg p-6 min-h-[600px]">
+              <ReportsPage />
+            </div>
+          ) : activeContent === 'employee-data' ? (
+            <div className="bg-white text-gray-900 rounded-lg shadow-lg p-6 min-h-[600px]">
+              <UsersPage />
+            </div>
+          ) : children ? (
+            <div className="bg-white text-gray-900 rounded-lg shadow-lg p-6 min-h-[600px]">
+              {children}
+            </div>
+          ) : (
+            <div className="bg-white text-gray-900 rounded-lg shadow-lg p-6 min-h-[600px]">
+              <h3 className="text-2xl font-bold mb-6 text-blue-700">Dashboard Content</h3>
+              <div className="p-4 rounded-lg bg-gray-50">
+                <p className="text-lg text-gray-700">
+                  Welcome to the HVC Portal Dashboard. Select a menu item from the sidebar to get started.
+                </p>
+                <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-lg bg-blue-50 border border-blue-200">
+                    <h4 className="font-semibold mb-2 text-blue-700">Quick Actions</h4>
+                    <p className="text-sm text-gray-600">Access frequently used features</p>
+                  </div>
+                  <div className="p-4 rounded-lg bg-green-50 border border-green-200">
+                    <h4 className="font-semibold mb-2 text-green-700">Reports</h4>
+                    <p className="text-sm text-gray-600">View analytics and reports</p>
+                  </div>
+                  <div className="p-4 rounded-lg bg-purple-50 border border-purple-200">
+                    <h4 className="font-semibold mb-2 text-purple-700">Settings</h4>
+                    <p className="text-sm text-gray-600">Configure system settings</p>
+                  </div>
+                </div>
+              </div>
+            </div>
           )}
         </div>
       </div>

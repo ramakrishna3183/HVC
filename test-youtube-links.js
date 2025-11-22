@@ -4,7 +4,7 @@
 const { MongoClient } = require('mongodb');
 
 async function testDatabase() {
-  const uri = "mongodb+srv://Hvcpotal:12345@cluster0.rw8ipin.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
+  const uri = "mongodb+srv://Hvcpotal:12345@cluster0.rw8ipin.mongodb.net/hvc_portal?retryWrites=true&w=majority&appName=Cluster0";
   
   try {
     console.log('🔌 Connecting to MongoDB...');
@@ -12,7 +12,7 @@ async function testDatabase() {
     await client.connect();
     console.log('✅ Connected to MongoDB successfully!');
     
-    const db = client.db('test'); // or your actual database name
+    const db = client.db('hvc_portal'); // Use the correct database name
     const trendsCollection = db.collection('trends');
     
     // Check if collection exists

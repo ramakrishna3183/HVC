@@ -770,19 +770,27 @@ const DoctorsPage = () => {
   };
 
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold">Manage Doctors</h1>
-        <div className="flex gap-2">
-          <button onClick={() => setIsAddOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
-            Add Doctor
+    <div className="p-3 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-3 sm:gap-0">
+        <div className="flex flex-col sm:block">
+          <div className="flex items-center justify-between mb-2 sm:mb-0">
+            <h1 className="text-xl sm:text-2xl font-bold">Manage Doctors</h1>
+            <button onClick={() => setIsAddOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded text-sm sm:hidden">
+              <span>Add</span>
+            </button>
+          </div>
+        </div>
+        <div className="hidden sm:flex gap-2">
+          <button onClick={() => setIsAddOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-2 rounded text-sm sm:text-base">
+            <span className="hidden sm:inline">Add Doctor</span>
+            <span className="sm:hidden">Add</span>
           </button>
         </div>
       </div>
 
       {/* Search Section */}
-      <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-        <div className="flex flex-col sm:flex-row gap-4 items-center">
+      <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-gray-50 rounded-lg">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center">
           <div className="flex-1 min-w-0">
             <input
               type="text"
@@ -792,7 +800,7 @@ const DoctorsPage = () => {
                 setSearchTerm(e.target.value);
                 setShowAll(false); // Reset showAll when searching
               }}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 sm:px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
             />
           </div>
           <div className="flex items-center gap-3">
@@ -802,7 +810,7 @@ const DoctorsPage = () => {
                 setSearchBy(e.target.value);
                 setShowAll(false); // Reset showAll when changing search type
               }}
-              className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
             >
               <option value="name">Search by Name</option>
               <option value="department">Search by Department</option>
@@ -813,7 +821,7 @@ const DoctorsPage = () => {
                   setSearchTerm('');
                   setShowAll(false); // Reset showAll when clearing search
                 }}
-                className="px-3 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-200 rounded-md transition-colors"
+                className="px-3 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-200 rounded-md transition-colors text-sm"
                 title="Clear search"
               >
                 ✕ Clear
@@ -830,200 +838,359 @@ const DoctorsPage = () => {
       </div>
 
       <div className="overflow-x-auto bg-white rounded shadow">
-         {/* Status Summary */}
-         <div className="bg-gray-50 px-4 py-3 border-b border-gray-200">
-           <div className="flex items-center justify-between text-sm">
-             <div className="flex items-center gap-4">
-               <span className="flex items-center gap-2">
-                 <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                 <span className="text-green-700 font-medium">
-                   Active: {filteredDoctors.filter(d => d.status === 'Active').length}
-                 </span>
-               </span>
-               <span className="flex items-center gap-2">
-                 <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                 <span className="text-red-700 font-medium">
-                   Inactive: {filteredDoctors.filter(d => d.status === 'Inactive').length}
-                 </span>
-               </span>
-             </div>
-                            <span className="text-gray-600">
-                 {searchTerm ? `Showing: ${filteredDoctors.length} of ${doctors.length} doctors` : `Total: ${doctors.length} doctors`}
-                 {/* {!showAll && filteredDoctors.length > doctorsPerPage && ` (${doctorsToDisplay.length} visible)`} */}
-               </span>
-           </div>
-         </div>
-         
-         <table className="min-w-full bg-white">
-           <thead>
-             <tr className="bg-gray-100 text-left">
-               <th className="px-4 py-3 border">S.No</th>
-               <th className="px-4 py-3 border">Doctor Name</th>
-               <th className="px-4 py-3 border">Gender</th>
-               <th className="px-4 py-3 border">Department</th>
-               <th className="px-3 py-3 border">Languages</th>
-               <th className="px-4 py-3 border">Gallery</th>
-               <th className="px-4 py-3 border">Status</th>
-               <th className="px-4 py-3 border">Actions</th>
-             </tr>
-           </thead>
-           <tbody>
-             {loading ? (
-               <tr>
-                 <td colSpan="8" className="px-4 py-3 border text-center text-gray-500">
-                   Loading doctors...
-                 </td>
-               </tr>
-             ) : !Array.isArray(filteredDoctors) || filteredDoctors.length === 0 ? (
-               <tr>
-                 <td colSpan="8" className="px-4 py-3 border text-center text-gray-500">
-                   {searchTerm ? `No doctors found matching "${searchTerm}". Try a different search term.` : 'No doctors found. Add your first doctor!'}
-                 </td>
-               </tr>
-             ) : (
-               doctorsToDisplay
-                 .filter(doctor => doctor && (doctor._id || doctor.id)) // Filter out invalid doctors
-                 .map((doctor, index) => (
-                   <tr 
-                     key={doctor._id || doctor.id || `doctor-${index}`} 
-                     className={`text-left transition-all duration-300 ${
-                       newlyAddedDoctor === (doctor._id || doctor.id)
-                         ? 'bg-green-50 border-l-4 border-l-green-500 shadow-md' 
-                         : doctor.status === 'Inactive'
-                         ? 'bg-gray-100 opacity-60'
-                         : ''
-                     }`}
-                   >
-                     <td className="px-4 py-3 border">{index + 1}</td>
-                     <td className="px-4 py-3 border">
-                       <span className={`font-medium ${
-                         doctor.status === 'Inactive' 
-                           ? 'text-gray-500 line-through' 
-                           : 'text-gray-900'
-                       }`}>
-                         {doctor.name}
-                       </span>
-                     </td>
-                     <td className="px-4 py-3 border">
-                       <span className={`${
-                         doctor.status === 'Inactive' 
-                           ? 'text-gray-500 line-through' 
-                           : 'text-gray-700'
-                       }`}>
-                         {doctor.gender || 'Not specified'}
-                       </span>
-                     </td>
-                     <td className="px-4 py-3 border">
-                       <span className={`${
-                         doctor.status === 'Inactive' 
-                           ? 'text-gray-500 line-through' 
-                           : 'text-gray-700'
-                       }`}>
-                         {doctor.department}
-                       </span>
-                     </td>
-                     <td className="px-4 py-3 border">
-                       <span className={`${
-                         doctor.status === 'Inactive' 
-                           ? 'text-gray-500 line-through' 
-                           : 'text-gray-700'
-                       }`}>
-                         {doctor.languages}
-                       </span>
-                     </td>
-                     <td className="px-4 py-3 border">
-                       {doctor.photos && doctor.photos.length > 0 ? (
-                         <div className="flex items-center gap-2">
-                           <div className="flex -space-x-2">
-                             {doctor.photos.slice(0, 3).map((photo, photoIndex) => (
-                               <img
-                                 key={photoIndex}
-                                 src={photo.data}
-                                 alt={photo.name}
-                                 className="w-8 h-8 rounded-full border-2 border-white object-cover"
-                                 title={photo.name}
-                               />
-                             ))}
-                           </div>
-                           {doctor.photos.length > 3 && (
-                             <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                               +{doctor.photos.length - 3}
-                             </span>
-                           )}
-                           <button
-                             onClick={() => handleAction(doctor._id || doctor.id, "gallery")}
-                             className="text-xs text-blue-600 hover:text-blue-800 underline"
-                             title="View all photos"
-                           >
-                             View All
-                           </button>
-                         </div>
-                       ) : (
-                         <span className="text-gray-400 text-sm">No photos</span>
-                       )}
-                     </td>
-                     <td className="px-4 py-3 border">
-                       <span className={`inline-block text-xs px-3 py-1 rounded font-medium ${
-                         doctor.status === 'Active' 
-                           ? 'bg-green-200 text-green-800 border border-green-300' 
-                           : 'bg-red-200 text-red-800 border border-red-300'
-                       }`}>
-                         {doctor.status || 'Active'}
-                       </span>
-                     </td>
-                     <td className="px-4 py-3 border">
-                       <div className="flex gap-2">
-                         <button
-                           onClick={() => handleAction(doctor._id || doctor.id, "view")}
-                           className={`px-3 py-1 rounded text-white ${
-                             doctor.status === 'Inactive' 
-                               ? 'bg-gray-400 cursor-not-allowed' 
-                               : 'bg-cyan-500 hover:bg-cyan-600'
-                           }`}
-                           disabled={doctor.status === 'Inactive'}
-                         >
-                           View
-                         </button>
-                         <button
-                           onClick={() => handleAction(doctor._id || doctor.id, "edit")}
-                           className={`px-3 py-1 rounded text-white ${
-                             doctor.status === 'Inactive' 
-                               ? 'bg-gray-400 cursor-not-allowed' 
-                               : 'bg-yellow-500 hover:bg-yellow-600'
-                           }`}
-                           disabled={doctor.status === 'Inactive'}
-                         >
-                           Edit
-                         </button>
-                         <button
-                           onClick={() => handleAction(doctor._id || doctor.id, "delete")}
-                           className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded"
-                         >
-                           Delete
-                         </button>
-                         <button
-                           onClick={() => handleAction(doctor._id || doctor.id, "deactivate")}
-                           className={`px-3 py-1 rounded text-white font-medium ${
-                             doctor.status === 'Active' 
-                               ? 'bg-orange-500 hover:bg-orange-600' 
-                               : 'bg-green-500 hover:bg-green-600'
-                           }`}
-                         >
-                           {doctor.status === 'Active' ? 'Deactivate' : 'Activate'}
-                         </button>
-                       </div>
-                     </td>
-                   </tr>
-                 ))
-             )}
-           </tbody>
-         </table>
+        {/* Mobile Card View */}
+        <div className="block sm:hidden">
+          {loading ? (
+            <div className="p-8 text-center">
+              <div className="flex flex-col items-center gap-3">
+                <svg className="animate-spin h-6 w-6 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span className="text-gray-600 text-sm">Loading doctors...</span>
+              </div>
+            </div>
+          ) : !Array.isArray(filteredDoctors) || filteredDoctors.length === 0 ? (
+            <div className="p-8 text-center">
+              <div className="flex flex-col items-center gap-3">
+                <svg className="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <div className="text-center">
+                  <p className="text-gray-600 font-medium">
+                    {searchTerm ? `No doctors found matching "${searchTerm}"` : 'No doctors found'}
+                  </p>
+                  <p className="text-gray-500 text-sm">
+                    {searchTerm ? 'Try a different search term' : 'Add your first doctor!'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="divide-y divide-gray-200">
+              {/* Status Summary */}
+              <div className="bg-gray-50 px-4 py-3">
+                <div className="flex flex-col gap-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-2">
+                      <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                      <span className="text-green-700 font-medium">
+                        Active: {filteredDoctors.filter(d => d.status === 'Active').length}
+                      </span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                      <span className="text-red-700 font-medium">
+                        Inactive: {filteredDoctors.filter(d => d.status === 'Inactive').length}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="text-center text-gray-600">
+                    {searchTerm ? `Showing: ${filteredDoctors.length} of ${doctors.length} doctors` : `Total: ${doctors.length} doctors`}
+                  </div>
+                </div>
+              </div>
+              
+              {doctorsToDisplay
+                .filter(doctor => doctor && (doctor._id || doctor.id))
+                .map((doctor, index) => (
+                  <div 
+                    key={doctor._id || doctor.id || `doctor-${index}`} 
+                    className={`p-4 transition-all duration-300 ${
+                      newlyAddedDoctor === (doctor._id || doctor.id)
+                        ? 'bg-green-50 border-l-4 border-l-green-500 shadow-md' 
+                        : doctor.status === 'Inactive'
+                        ? 'bg-gray-100 opacity-60'
+                        : ''
+                    }`}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                            #{index + 1}
+                          </span>
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                            doctor.status === 'Active' 
+                              ? 'bg-green-100 text-green-800' 
+                              : 'bg-gray-100 text-gray-800'
+                          }`}>
+                            {doctor.status || 'Active'}
+                          </span>
+                        </div>
+                        <h4 className={`text-lg font-semibold mb-2 ${
+                          doctor.status === 'Inactive' 
+                            ? 'text-gray-500 line-through' 
+                            : 'text-gray-900'
+                        }`}>
+                          {doctor.name}
+                        </h4>
+                        <div className="space-y-1 text-sm text-gray-600">
+                          <div>
+                            <span className="font-medium">Gender:</span> {doctor.gender || 'Not specified'}
+                          </div>
+                          <div>
+                            <span className="font-medium">Department:</span> {doctor.department}
+                          </div>
+                          <div>
+                            <span className="font-medium">Languages:</span> {doctor.languages || 'None'}
+                          </div>
+                          <div>
+                            <span className="font-medium">Photos:</span> {doctor.photos?.length || 0} photos
+                            {doctor.photos?.length > 0 && (
+                              <button
+                                onClick={() => handleAction(doctor._id || doctor.id, "gallery")}
+                                className="ml-2 text-blue-600 hover:text-blue-800 text-xs underline"
+                              >
+                                View All
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      <button
+                        onClick={() => handleAction(doctor._id || doctor.id, "view")}
+                        className={`px-3 py-1 rounded text-white text-xs ${
+                          doctor.status === 'Inactive' 
+                            ? 'bg-gray-400 cursor-not-allowed' 
+                            : 'bg-cyan-500 hover:bg-cyan-600'
+                        }`}
+                        disabled={doctor.status === 'Inactive'}
+                      >
+                        View
+                      </button>
+                      <button
+                        onClick={() => handleAction(doctor._id || doctor.id, "edit")}
+                        className={`px-3 py-1 rounded text-white text-xs ${
+                          doctor.status === 'Inactive' 
+                            ? 'bg-gray-400 cursor-not-allowed' 
+                            : 'bg-yellow-500 hover:bg-yellow-600'
+                        }`}
+                        disabled={doctor.status === 'Inactive'}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleAction(doctor._id || doctor.id, "delete")}
+                        className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-xs"
+                      >
+                        Delete
+                      </button>
+                      <button
+                        onClick={() => handleAction(doctor._id || doctor.id, "deactivate")}
+                        className={`px-3 py-1 rounded text-white font-medium text-xs ${
+                          doctor.status === 'Active' 
+                            ? 'bg-orange-500 hover:bg-orange-600' 
+                            : 'bg-green-500 hover:bg-green-600'
+                        }`}
+                      >
+                        {doctor.status === 'Active' ? 'Deactivate' : 'Activate'}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden sm:block">
+          {/* Status Summary */}
+          <div className="bg-gray-50 px-4 py-3 border-b border-gray-200">
+            <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-4">
+                <span className="flex items-center gap-2">
+                  <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                  <span className="text-green-700 font-medium">
+                    Active: {filteredDoctors.filter(d => d.status === 'Active').length}
+                  </span>
+                </span>
+                <span className="flex items-center gap-2">
+                  <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                  <span className="text-red-700 font-medium">
+                    Inactive: {filteredDoctors.filter(d => d.status === 'Inactive').length}
+                  </span>
+                </span>
+              </div>
+              <span className="text-gray-600">
+                {searchTerm ? `Showing: ${filteredDoctors.length} of ${doctors.length} doctors` : `Total: ${doctors.length} doctors`}
+              </span>
+            </div>
+          </div>
+          
+          <table className="min-w-full bg-white">
+            <thead>
+              <tr className="bg-gray-100 text-left">
+                <th className="px-4 py-3 border">S.No</th>
+                <th className="px-4 py-3 border">Doctor Name</th>
+                <th className="px-4 py-3 border">Gender</th>
+                <th className="px-4 py-3 border">Department</th>
+                <th className="px-3 py-3 border">Languages</th>
+                <th className="px-4 py-3 border">Gallery</th>
+                <th className="px-4 py-3 border">Status</th>
+                <th className="px-4 py-3 border">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan="8" className="px-4 py-3 border text-center text-gray-500">
+                    Loading doctors...
+                  </td>
+                </tr>
+              ) : !Array.isArray(filteredDoctors) || filteredDoctors.length === 0 ? (
+                <tr>
+                  <td colSpan="8" className="px-4 py-3 border text-center text-gray-500">
+                    {searchTerm ? `No doctors found matching "${searchTerm}". Try a different search term.` : 'No doctors found. Add your first doctor!'}
+                  </td>
+                </tr>
+              ) : (
+                doctorsToDisplay
+                  .filter(doctor => doctor && (doctor._id || doctor.id)) // Filter out invalid doctors
+                  .map((doctor, index) => (
+                    <tr 
+                      key={doctor._id || doctor.id || `doctor-${index}`} 
+                      className={`text-left transition-all duration-300 ${
+                        newlyAddedDoctor === (doctor._id || doctor.id)
+                          ? 'bg-green-50 border-l-4 border-l-green-500 shadow-md' 
+                          : doctor.status === 'Inactive'
+                          ? 'bg-gray-100 opacity-60'
+                          : ''
+                      }`}
+                    >
+                      <td className="px-4 py-3 border">{index + 1}</td>
+                      <td className="px-4 py-3 border">
+                        <span className={`font-medium ${
+                          doctor.status === 'Inactive' 
+                            ? 'text-gray-500 line-through' 
+                            : 'text-gray-900'
+                        }`}>
+                          {doctor.name}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 border">
+                        <span className={`${
+                          doctor.status === 'Inactive' 
+                            ? 'text-gray-500 line-through' 
+                            : 'text-gray-700'
+                        }`}>
+                          {doctor.gender || 'Not specified'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 border">
+                        <span className={`${
+                          doctor.status === 'Inactive' 
+                            ? 'text-gray-500 line-through' 
+                            : 'text-gray-700'
+                        }`}>
+                          {doctor.department}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 border">
+                        <span className={`${
+                          doctor.status === 'Inactive' 
+                            ? 'text-gray-500 line-through' 
+                            : 'text-gray-700'
+                        }`}>
+                          {doctor.languages}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 border">
+                        {doctor.photos && doctor.photos.length > 0 ? (
+                          <div className="flex items-center gap-2">
+                            <div className="flex -space-x-2">
+                              {doctor.photos.slice(0, 3).map((photo, photoIndex) => (
+                                <img
+                                  key={photoIndex}
+                                  src={photo.data}
+                                  alt={photo.name}
+                                  className="w-8 h-8 rounded-full border-2 border-white object-cover"
+                                  title={photo.name}
+                                />
+                              ))}
+                            </div>
+                            {doctor.photos.length > 3 && (
+                              <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                                +{doctor.photos.length - 3}
+                              </span>
+                            )}
+                            <button
+                              onClick={() => handleAction(doctor._id || doctor.id, "gallery")}
+                              className="text-xs text-blue-600 hover:text-blue-800 underline"
+                              title="View all photos"
+                            >
+                              View All
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-gray-400 text-sm">No photos</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 border">
+                        <span className={`inline-block text-xs px-3 py-1 rounded font-medium ${
+                          doctor.status === 'Active' 
+                            ? 'bg-green-200 text-green-800 border border-green-300' 
+                            : 'bg-red-200 text-red-800 border border-red-300'
+                        }`}>
+                          {doctor.status || 'Active'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 border">
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => handleAction(doctor._id || doctor.id, "view")}
+                            className={`px-3 py-1 rounded text-white ${
+                              doctor.status === 'Inactive' 
+                                ? 'bg-gray-400 cursor-not-allowed' 
+                                : 'bg-cyan-500 hover:bg-cyan-600'
+                            }`}
+                            disabled={doctor.status === 'Inactive'}
+                          >
+                            View
+                          </button>
+                          <button
+                            onClick={() => handleAction(doctor._id || doctor.id, "edit")}
+                            className={`px-3 py-1 rounded text-white ${
+                              doctor.status === 'Inactive' 
+                                ? 'bg-gray-400 cursor-not-allowed' 
+                                : 'bg-yellow-500 hover:bg-yellow-600'
+                            }`}
+                            disabled={doctor.status === 'Inactive'}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => handleAction(doctor._id || doctor.id, "delete")}
+                            className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded"
+                          >
+                            Delete
+                          </button>
+                          <button
+                            onClick={() => handleAction(doctor._id || doctor.id, "deactivate")}
+                            className={`px-3 py-1 rounded text-white font-medium ${
+                              doctor.status === 'Active' 
+                                ? 'bg-orange-500 hover:bg-orange-600' 
+                                : 'bg-green-500 hover:bg-green-600'
+                            }`}
+                          >
+                            {doctor.status === 'Active' ? 'Deactivate' : 'Activate'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+              )}
+            </tbody>
+          </table>
+        </div>
          
          {/* Show All Button and Pagination */}
          {filteredDoctors.length > doctorsPerPage && (
            <div className="bg-gray-50 px-4 py-3 border-t border-gray-200">
-             <div className="flex items-center justify-between">
-               <div className="text-sm text-gray-600">
+             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-0">
+               <div className="text-sm text-gray-600 text-center sm:text-left">
                  {showAll 
                    ? `Showing all ${filteredDoctors.length} doctors`
                    : `Showing ${doctorsToDisplay.length} of ${filteredDoctors.length} doctors`
@@ -1033,7 +1200,7 @@ const DoctorsPage = () => {
                  {!showAll && (
                    <button
                      onClick={() => setShowAll(true)}
-                     className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
+                     className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors text-sm"
                      title="Show all doctors"
                    >
                      Show All
@@ -1042,7 +1209,7 @@ const DoctorsPage = () => {
                  {showAll && (
                    <button
                      onClick={() => setShowAll(false)}
-                     className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-md transition-colors"
+                     className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-md transition-colors text-sm"
                      title="Show limited doctors"
                    >
                      Show Less
@@ -1062,10 +1229,10 @@ const DoctorsPage = () => {
 
        {/* Edit Doctor Modal */}
        {isEditOpen && editingDoctor && (
-         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
            <div className="w-full max-w-4xl bg-white rounded shadow-lg max-h-[90vh] overflow-y-auto">
-             <div className="flex items-center justify-between px-6 py-4 border-b">
-               <h3 className="text-xl font-semibold text-gray-800">
+             <div className="flex flex-col sm:flex-row sm:items-center justify-between px-4 sm:px-6 py-4 border-b gap-3 sm:gap-0">
+               <h3 className="text-lg sm:text-xl font-semibold text-gray-800">
                  Edit Doctor: {editingDoctor.name}
                </h3>
                <div className="flex items-center gap-3">
@@ -1073,21 +1240,22 @@ const DoctorsPage = () => {
                    type="button"
                    onClick={refreshAll}
                    disabled={loadingDepartments || loadingLanguages}
-                   className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md disabled:bg-gray-50 disabled:text-gray-400"
+                   className="px-3 py-1 text-xs sm:text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md disabled:bg-gray-50 disabled:text-gray-400"
                  >
-                   {loadingDepartments || loadingLanguages ? 'Refreshing...' : 'Refresh Data'}
+                   <span className="hidden sm:inline">{loadingDepartments || loadingLanguages ? 'Refreshing...' : 'Refresh Data'}</span>
+                   <span className="sm:hidden">{loadingDepartments || loadingLanguages ? 'Refreshing...' : 'Refresh'}</span>
                  </button>
                  <button 
                    onClick={handleEditCancel} 
-                   className="text-gray-600 hover:text-gray-900"
+                   className="text-gray-600 hover:text-gray-900 text-lg"
                  >
                    ✕
                  </button>
                </div>
              </div>
              
-             <div className="p-6">
-               <form onSubmit={(e) => { e.preventDefault(); handleEditSave(); }} className="space-y-6">
+             <div className="p-4 sm:p-6">
+               <form onSubmit={(e) => { e.preventDefault(); handleEditSave(); }} className="space-y-4 sm:space-y-6">
                  {/* Doctor Name */}
                  <div>
                    <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1097,7 +1265,7 @@ const DoctorsPage = () => {
                      type="text"
                      value={editForm.name}
                      onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
-                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
                      placeholder="Enter doctor's name"
                      required
                    />
@@ -1111,7 +1279,7 @@ const DoctorsPage = () => {
                    <select
                      value={editForm.gender}
                      onChange={(e) => setEditForm(prev => ({ ...prev, gender: e.target.value }))}
-                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
                      required
                    >
                      <option value="">Select gender</option>
@@ -1139,7 +1307,7 @@ const DoctorsPage = () => {
                    <select
                      value={editForm.department}
                      onChange={(e) => setEditForm(prev => ({ ...prev, department: e.target.value }))}
-                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base sm:text-sm"
                      required
                      disabled={loadingDepartments}
                    >
@@ -1183,7 +1351,7 @@ const DoctorsPage = () => {
                        <p className="text-sm text-yellow-600">No active languages found. Please add languages first.</p>
                      </div>
                    ) : (
-                     <div className="grid grid-cols-2 gap-3">
+                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                        {availableLanguages.map((language) => (
                          <label key={language} className="flex items-center space-x-2">
                            <input
@@ -1346,18 +1514,18 @@ const DoctorsPage = () => {
                  </div>
 
                  {/* Action Buttons */}
-                 <div className="flex justify-end space-x-3 pt-4 border-t">
+                 <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-3 pt-4 border-t">
                    <button
                      type="button"
                      onClick={handleEditCancel}
-                     className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400"
+                     className="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 w-full sm:w-auto text-sm sm:text-base"
                    >
                      Cancel
                    </button>
                    <button
                      type="submit"
                      disabled={!editForm.name.trim() || !editForm.department.trim() || editForm.languages.length === 0 || !editForm.gender || editingDoctor?.isSubmitting}
-                     className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center gap-2"
+                     className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center justify-center gap-2 w-full sm:w-auto text-sm sm:text-base"
                    >
                      {editingDoctor?.isSubmitting ? (
                        <>
@@ -1402,18 +1570,18 @@ const DoctorsPage = () => {
       )}
 
       {viewingDoctor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-4xl bg-white rounded shadow-lg max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-6 py-4 border-b">
-              <h3 className="text-xl font-semibold">Doctor Details</h3>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between px-4 sm:px-6 py-4 border-b gap-3 sm:gap-0">
+              <h3 className="text-lg sm:text-xl font-semibold">Doctor Details</h3>
               <button 
                 onClick={() => setViewingDoctor(null)} 
-                className="text-gray-600 hover:text-gray-900"
+                className="text-gray-600 hover:text-gray-900 text-lg self-end sm:self-auto"
               >
                 ✕
               </button>
             </div>
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Basic Information */}
                 <div className="space-y-4">
@@ -1421,22 +1589,22 @@ const DoctorsPage = () => {
                   
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Doctor Name</label>
-                    <p className="text-lg text-gray-900 font-medium">{viewingDoctor.name}</p>
+                    <p className="text-base sm:text-lg text-gray-900 font-medium">{viewingDoctor.name}</p>
                   </div>
                   
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Gender</label>
-                    <p className="text-lg text-gray-900">{viewingDoctor.gender || 'Not specified'}</p>
+                    <p className="text-base sm:text-lg text-gray-900">{viewingDoctor.gender || 'Not specified'}</p>
                   </div>
                   
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Department</label>
-                    <p className="text-lg text-gray-900">{viewingDoctor.department}</p>
+                    <p className="text-base sm:text-lg text-gray-900">{viewingDoctor.department}</p>
                   </div>
                   
                   <div>
                     <label className="block text-sm font-medium text-gray-600">Languages</label>
-                    <p className="text-lg text-gray-900">{viewingDoctor.languages}</p>
+                    <p className="text-base sm:text-lg text-gray-900">{viewingDoctor.languages}</p>
                   </div>
                   
                   <div>
@@ -1473,7 +1641,7 @@ const DoctorsPage = () => {
                             <img
                               src={photo.data}
                               alt={photo.name}
-                              className="w-full h-32 object-cover rounded-lg border border-gray-200 hover:border-blue-300 transition-colors"
+                              className="w-full h-24 sm:h-32 object-cover rounded-lg border border-gray-200 hover:border-blue-300 transition-colors"
                               onClick={() => setPhotoViewer({
                                 open: true,
                                 photos: viewingDoctor.photos,
@@ -1496,7 +1664,7 @@ const DoctorsPage = () => {
                           photos: viewingDoctor.photos,
                           currentIndex: 0
                         })}
-                        className="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
+                        className="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors text-sm sm:text-base"
                       >
                         View All Photos
                       </button>
@@ -1518,27 +1686,27 @@ const DoctorsPage = () => {
 
       {/* Photo Viewer Modal */}
       {photoViewer.open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
           <div className="relative w-full max-w-4xl max-h-[90vh] bg-white rounded-lg overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b bg-gray-50">
-              <h3 className="text-lg font-semibold text-gray-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between px-4 sm:px-6 py-4 border-b bg-gray-50 gap-3 sm:gap-0">
+              <h3 className="text-base sm:text-lg font-semibold text-gray-800">
                 Photo Gallery ({photoViewer.currentIndex + 1} of {photoViewer.photos.length})
               </h3>
               <button
                 onClick={closePhotoViewer}
-                className="text-gray-600 hover:text-gray-900 text-2xl"
+                className="text-gray-600 hover:text-gray-900 text-lg self-end sm:self-auto"
               >
                 ✕
               </button>
             </div>
             
             {/* Photo Display */}
-            <div className="relative p-6 bg-black">
+            <div className="relative p-4 sm:p-6 bg-black">
               <img
                 src={photoViewer.photos[photoViewer.currentIndex]?.data}
                 alt={photoViewer.photos[photoViewer.currentIndex]?.name}
-                className="w-full h-auto max-h-[70vh] object-contain mx-auto"
+                className="w-full h-auto max-h-[60vh] object-contain mx-auto"
               />
               
               {/* Navigation Arrows */}
@@ -1546,17 +1714,17 @@ const DoctorsPage = () => {
                 <>
                   <button
                     onClick={prevPhoto}
-                    className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-3 rounded-full hover:bg-opacity-75 transition-all"
+                    className="absolute left-2 sm:left-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-2 sm:p-3 rounded-full hover:bg-opacity-75 transition-all"
                   >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                     </svg>
                   </button>
                   <button
                     onClick={nextPhoto}
-                    className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-3 rounded-full hover:bg-opacity-75 transition-all"
+                    className="absolute right-2 sm:right-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-50 text-white p-2 sm:p-3 rounded-full hover:bg-opacity-75 transition-all"
                   >
-                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </button>
@@ -1565,17 +1733,17 @@ const DoctorsPage = () => {
             </div>
             
             {/* Footer with Thumbnails */}
-            <div className="px-6 py-4 bg-gray-50 border-t">
-              <div className="flex items-center justify-between">
-                <div className="text-sm text-gray-600">
+            <div className="px-4 sm:px-6 py-4 bg-gray-50 border-t">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-0">
+                <div className="text-sm text-gray-600 text-center sm:text-left">
                   {photoViewer.photos[photoViewer.currentIndex]?.name}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 overflow-x-auto max-w-full">
                   {photoViewer.photos.map((photo, index) => (
                     <button
                       key={index}
                       onClick={() => setPhotoViewer(prev => ({ ...prev, currentIndex: index }))}
-                      className={`w-16 h-16 rounded-lg border-2 overflow-hidden ${
+                      className={`w-12 h-12 sm:w-16 sm:h-16 rounded-lg border-2 overflow-hidden flex-shrink-0 ${
                         index === photoViewer.currentIndex 
                           ? 'border-blue-500' 
                           : 'border-gray-300 hover:border-gray-400'

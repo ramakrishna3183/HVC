@@ -105,44 +105,44 @@ const DatabaseInitializer = () => {
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-lg p-4 sm:p-8 max-w-md w-full mx-4">
         <div className="text-center">
           {dbStatus === 'checking' && (
             <>
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Checking Database</h3>
-              <p className="text-gray-600">Verifying database connection and status...</p>
+              <div className="animate-spin rounded-full h-8 w-8 sm:h-12 sm:w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+              <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">Checking Database</h3>
+              <p className="text-sm sm:text-base text-gray-600">Verifying database connection and status...</p>
             </>
           )}
 
           {initStatus === 'initializing' && (
             <>
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Initializing Database</h3>
-              <p className="text-gray-600">Setting up collections and default data...</p>
+              <div className="animate-spin rounded-full h-8 w-8 sm:h-12 sm:w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+              <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">Initializing Database</h3>
+              <p className="text-sm sm:text-base text-gray-600">Setting up collections and default data...</p>
             </>
           )}
 
           {dbStatus === 'error' && (
             <>
-              <div className="rounded-full h-12 w-12 bg-red-100 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="rounded-full h-8 w-8 sm:h-12 sm:w-12 bg-red-100 flex items-center justify-center mx-auto mb-4">
+                <svg className="w-4 h-4 sm:w-6 sm:h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
                 </svg>
               </div>
-              <h3 className="text-lg font-semibold text-red-900 mb-2">Database Error</h3>
-              <p className="text-red-600 mb-4">{error}</p>
+              <h3 className="text-base sm:text-lg font-semibold text-red-900 mb-2">Database Error</h3>
+              <p className="text-sm sm:text-base text-red-600 mb-4">{error}</p>
               <div className="space-y-2">
                 <button
                   onClick={initializeDatabase}
-                  className="w-full bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors"
+                  className="w-full bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors text-sm sm:text-base"
                 >
                   Retry Initialization
                 </button>
                 <button
                   onClick={resetDatabase}
-                  className="w-full bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors"
+                  className="w-full bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors text-sm sm:text-base"
                 >
                   Reset Database
                 </button>
@@ -152,9 +152,9 @@ const DatabaseInitializer = () => {
 
           {initStatus === 'resetting' && (
             <>
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Resetting Database</h3>
-              <p className="text-gray-600">Clearing all data and reinitializing...</p>
+              <div className="animate-spin rounded-full h-8 w-8 sm:h-12 sm:w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
+              <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">Resetting Database</h3>
+              <p className="text-sm sm:text-base text-gray-600">Clearing all data and reinitializing...</p>
             </>
           )}
         </div>

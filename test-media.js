@@ -121,7 +121,7 @@ const sampleShorts = [
 async function populateSampleData() {
   try {
     // Connect to MongoDB
-    const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/hcv_portal';
+    const mongoUri = process.env.MONGODB_URI || 'mongodb+srv://Hvcpotal:12345@cluster0.rw8ipin.mongodb.net/hvc_portal?retryWrites=true&w=majority&appName=Cluster0';
     await mongoose.connect(mongoUri);
     console.log('Connected to MongoDB');
 
